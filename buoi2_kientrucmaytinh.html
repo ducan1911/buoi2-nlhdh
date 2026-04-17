@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buổi 3 — Máy Tính Là Gì? Kiến Trúc Máy Tính</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600;700;800&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090f;
+  --s1: #0d1117;
+  --s2: #161b22;
+  --s3: #21262d;
+  --s4: #30363d;
+  --blue: #58a6ff;
+  --blue-d: rgba(88,166,255,0.12);
+  --blue-b: rgba(88,166,255,0.28);
+  --green: #3fb950;
+  --green-d: rgba(63,185,80,0.12);
+  --amber: #d29922;
+  --amber-d: rgba(210,153,34,0.12);
+  --red: #f85149;
+  --red-d: rgba(248,81,73,0.12);
+  --teal: #39d0c4;
+  --teal-d: rgba(57,208,196,0.12);
+  --purple: #bc8cff;
+  --purple-d: rgba(188,140,255,0.12);
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #484f58;
+  --body: 'Lexend Deca', sans-serif;
+  --display: 'Syne', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--s4); border-radius: 2px; }
+
+/* ── GRID BG ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(88,166,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(88,166,255,0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  overflow: hidden;
+}
+.hero-radial {
+  position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(88,166,255,0.14) 0%, rgba(57,208,196,0.05) 45%, transparent 70%);
+  pointer-events: none;
+}
+.hero-ring {
+  position: absolute; border-radius: 50%;
+  border: 1px solid rgba(88,166,255,0.06);
+  pointer-events: none;
+  animation: ringPulse 6s ease-in-out infinite;
+}
+.hero-ring:nth-child(1) { width: 400px; height: 400px; }
+.hero-ring:nth-child(2) { width: 650px; height: 650px; animation-delay: 2s; }
+.hero-ring:nth-child(3) { width: 900px; height: 900px; animation-delay: 4s; }
+@keyframes ringPulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--blue);
+  text-transform: uppercase;
+  border: 1px solid var(--blue-b);
+  background: var(--blue-d);
+  padding: 6px 18px;
+  border-radius: 2px;
+  margin-bottom: 2rem;
+  display: inline-block;
+  animation: fadeUp .7s ease both;
+}
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: -1px;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+  animation: fadeUp .7s .1s ease both;
+}
+.hero h1 em { font-style: normal; color: var(--blue); }
+.hero h1 .line2 { display: block; color: var(--teal); }
+.hero-sub {
+  font-size: 1rem;
+  color: var(--text2);
+  max-width: 520px;
+  font-weight: 300;
+  margin: 0 auto 2.5rem;
+  line-height: 1.8;
+  animation: fadeUp .7s .2s ease both;
+}
+.hero-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 1px;
+  margin-bottom: 2.5rem;
+  animation: fadeUp .7s .25s ease both;
+}
+.hero-toc {
+  display: flex; flex-wrap: wrap;
+  justify-content: center; gap: 8px;
+  animation: fadeUp .7s .3s ease both;
+}
+.toc-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 7px 16px;
+  border: 1px solid var(--s3);
+  border-radius: 4px;
+  background: var(--s1);
+  color: var(--text2);
+  text-decoration: none;
+  transition: all .2s;
+  letter-spacing: .5px;
+}
+.toc-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-d); }
+.scroll-cue {
+  position: absolute; bottom: 2rem;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text3);
+  text-transform: uppercase;
+  animation: bob 2.5s ease infinite;
+}
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(7px)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+
+/* ── STICKY NAV ── */
+.snav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(7,9,15,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--s3);
+  display: flex; overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 1.5rem;
+}
+.snav::-webkit-scrollbar { display: none; }
+.snav a {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 14px 16px;
+  color: var(--text2);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+  letter-spacing: .5px;
+}
+.snav a:hover { color: var(--text); }
+.snav a.on { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* ── LAYOUT ── */
+.page { position: relative; z-index: 1; }
+.wrap { max-width: 1020px; margin: 0 auto; padding: 5rem 1.5rem; }
+.sep { height: 1px; background: linear-gradient(90deg, transparent, var(--s4), transparent); margin: 0 1.5rem; }
+
+/* ── CHAPTER HEADER ── */
+.ch-head { position: relative; margin-bottom: 3rem; }
+.ch-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: .6rem;
+}
+.ch-title {
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.0;
+  color: var(--text);
+  margin-bottom: .75rem;
+}
+.ch-title .ac { color: var(--blue); }
+.ch-title .ag { color: var(--green); }
+.ch-title .aa { color: var(--amber); }
+.ch-title .ar { color: var(--red); }
+.ch-title .at { color: var(--teal); }
+.ch-title .ap { color: var(--purple); }
+.ch-desc { font-size: .95rem; color: var(--text2); max-width: 560px; font-weight: 300; line-height: 1.8; }
+.ch-num {
+  position: absolute; right: 0; top: 0;
+  font-family: var(--display);
+  font-size: 8rem;
+  color: var(--s2);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--s1);
+  border: 1px solid var(--s3);
+  border-radius: 10px;
+  padding: 1.75rem;
+  margin-bottom: 1rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .25s;
+}
+.card:hover { border-color: var(--s4); }
+.card-accent { height: 2px; width: 60px; background: var(--blue); border-radius: 1px; margin-bottom: 1rem; }
+.card-accent.g { background: var(--green); }
+.card-accent.a { background: var(--amber); }
+.card-accent.r { background: var(--red); }
+.card-accent.t { background: var(--teal); }
+.card-accent.p { background: var(--purple); }
+.card h3 { font-size: 1.05rem; font-weight: 600; color: var(--text); margin-bottom: .65rem; }
+.card p { font-size: .88rem; color: var(--text2); line-height: 1.75; margin-bottom: .55rem; }
+.card p:last-child { margin-bottom: 0; }
+
+.g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 1rem; margin-bottom: 1rem; }
+.g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px,1fr)); gap: 1rem; margin-bottom: 1rem; }
+.g4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 1rem; margin-bottom: 1rem; }
+
+.kcard {
+  background: var(--s2);
+  border: 1px solid var(--s3);
+  border-radius: 10px;
+  padding: 1.4rem;
+  transition: all .2s;
+}
+.kcard:hover { transform: translateY(-2px); border-color: var(--s4); }
+.kcard-top { display: flex; align-items: flex-start; gap: .75rem; margin-bottom: .75rem; }
+.kcard-icon {
+  width: 40px; height: 40px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; flex-shrink: 0;
+}
+.ki-blue { background: var(--blue-d); }
+.ki-green { background: var(--green-d); }
+.ki-amber { background: var(--amber-d); }
+.ki-red { background: var(--red-d); }
+.ki-teal { background: var(--teal-d); }
+.ki-purple { background: var(--purple-d); }
+.kcard h4 { font-size: .9rem; font-weight: 600; color: var(--text); margin-bottom: .3rem; }
+.kcard p { font-size: .82rem; color: var(--text2); line-height: 1.7; }
+.kcard .big { font-family: var(--mono); font-size: 1.6rem; font-weight: 700; color: var(--blue); margin-bottom: .3rem; display: block; }
+
+/* ── TAGS ── */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: .75rem; }
+.tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  letter-spacing: .3px;
+  font-weight: 500;
+}
+.tb { background: var(--blue-d); color: var(--blue); border: 1px solid var(--blue-b); }
+.tg { background: var(--green-d); color: var(--green); border: 1px solid rgba(63,185,80,.25); }
+.ta { background: var(--amber-d); color: var(--amber); border: 1px solid rgba(210,153,34,.25); }
+.tr { background: var(--red-d); color: var(--red); border: 1px solid rgba(248,81,73,.25); }
+.tt { background: var(--teal-d); color: var(--teal); border: 1px solid rgba(57,208,196,.25); }
+.tp { background: var(--purple-d); color: var(--purple); border: 1px solid rgba(188,140,255,.25); }
+
+/* ── ALERTS ── */
+.alert {
+  display: flex; gap: 12px;
+  padding: 1.1rem 1.25rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+.alert-ico { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+.alert h4 { font-size: .9rem; font-weight: 600; margin-bottom: .3rem; }
+.alert p { font-size: .84rem; line-height: 1.7; }
+.a-info { background: var(--blue-d); border: 1px solid var(--blue-b); }
+.a-info h4, .a-info .alert-ico { color: var(--blue); }
+.a-info p { color: #93c5fd; }
+.a-warn { background: var(--amber-d); border: 1px solid rgba(210,153,34,.28); }
+.a-warn h4, .a-warn .alert-ico { color: var(--amber); }
+.a-warn p { color: #fcd34d; }
+.a-success { background: var(--green-d); border: 1px solid rgba(63,185,80,.28); }
+.a-success h4, .a-success .alert-ico { color: var(--green); }
+.a-success p { color: #86efac; }
+.a-danger { background: var(--red-d); border: 1px solid rgba(248,81,73,.28); }
+.a-danger h4, .a-danger .alert-ico { color: var(--red); }
+.a-danger p { color: #fca5a5; }
+
+/* ── FLOW DIAGRAM ── */
+.flow-wrap { background: var(--s2); border: 1px solid var(--s3); border-radius: 10px; padding: 1.5rem; margin-bottom: 1rem; }
+.flow {
+  display: flex; align-items: center;
+  flex-wrap: wrap; gap: 10px;
+}
+.fn {
+  display: flex; flex-direction: column; align-items: center;
+  padding: .9rem 1.2rem;
+  border-radius: 8px;
+  border: 1px solid;
+  text-align: center;
+  min-width: 100px;
+  flex: 1;
+}
+.fn-title { font-size: .8rem; font-weight: 700; margin-bottom: .2rem; font-family: var(--body); }
+.fn-sub { font-size: .7rem; color: var(--text2); line-height: 1.4; }
+.fn-b { background: var(--blue-d); border-color: var(--blue-b); }
+.fn-b .fn-title { color: var(--blue); }
+.fn-g { background: var(--green-d); border-color: rgba(63,185,80,.3); }
+.fn-g .fn-title { color: var(--green); }
+.fn-a { background: var(--amber-d); border-color: rgba(210,153,34,.3); }
+.fn-a .fn-title { color: var(--amber); }
+.fn-t { background: var(--teal-d); border-color: rgba(57,208,196,.3); }
+.fn-t .fn-title { color: var(--teal); }
+.fn-p { background: var(--purple-d); border-color: rgba(188,140,255,.3); }
+.fn-p .fn-title { color: var(--purple); }
+.farrow { color: var(--text3); font-size: 1.2rem; flex-shrink: 0; }
+.fbidi { color: var(--s4); font-size: 1.2rem; flex-shrink: 0; }
+
+/* ── CYCLE CHIPS ── */
+.cycle {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  background: var(--s2); border: 1px solid var(--s3);
+  border-radius: 8px; padding: .8rem 1rem;
+  margin: .75rem 0;
+}
+.cycle-label { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 1px; margin-right: 4px; }
+.cycle-step {
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 4px;
+}
+.cs1 { background: var(--blue-d); color: var(--blue); border: 1px solid var(--blue-b); }
+.cs2 { background: var(--amber-d); color: var(--amber); border: 1px solid rgba(210,153,34,.3); }
+.cs3 { background: var(--green-d); color: var(--green); border: 1px solid rgba(63,185,80,.3); }
+.cs4 { background: var(--purple-d); color: var(--purple); border: 1px solid rgba(188,140,255,.3); }
+.cycle-arr { color: var(--text3); font-size: .9rem; }
+
+/* ── CPU ANATOMY ── */
+.cpu-box {
+  background: var(--s2); border: 1px solid var(--s3);
+  border-radius: 10px; padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+.cpu-box-title {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 2px;
+  color: var(--blue); text-transform: uppercase; margin-bottom: 1rem;
+  padding-bottom: .75rem; border-bottom: 1px solid var(--s3);
+}
+.cpu-inner { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px,1fr)); gap: 1rem; }
+.cpu-part {
+  background: var(--s3); border-radius: 8px; padding: 1.1rem;
+  border: 1px solid var(--s4); position: relative; overflow: hidden;
+}
+.cpu-part::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.cpu-part.alu::before { background: var(--amber); }
+.cpu-part.cu::before { background: var(--blue); }
+.cpu-part.reg::before { background: var(--teal); }
+.cpu-part h4 { font-size: .85rem; font-weight: 700; color: var(--text); margin-bottom: .5rem; }
+.cpu-part p { font-size: .8rem; color: var(--text2); line-height: 1.65; }
+.cpu-part .example { font-size: .75rem; color: var(--text3); margin-top: .5rem; font-style: italic; }
+
+/* ── TABLE ── */
+.tbl-wrap { overflow-x: auto; margin-bottom: 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+th {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text2);
+  padding: .7rem 1rem; border-bottom: 1px solid var(--s3);
+  text-align: left; background: var(--s2); white-space: nowrap;
+}
+td {
+  padding: .65rem 1rem; border-bottom: 1px solid var(--s2);
+  color: var(--text2); vertical-align: top;
+}
+tr:hover td { background: var(--s2); }
+td:first-child { color: var(--text); font-weight: 500; }
+.good { color: var(--green) !important; font-weight: 600; }
+.warn { color: var(--amber) !important; font-weight: 600; }
+.bad  { color: var(--red)   !important; font-weight: 600; }
+.ok   { color: var(--blue)  !important; font-weight: 600; }
+
+/* ── LAPTOP SPEC CARD ── */
+.spec-showcase {
+  background: var(--s2); border: 1px solid var(--s3);
+  border-radius: 12px; padding: 1.75rem;
+  margin-bottom: 1rem; position: relative; overflow: hidden;
+}
+.spec-showcase::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--teal), var(--green));
+}
+.spec-model {
+  font-family: var(--display);
+  font-size: 2rem; font-weight: 800;
+  color: var(--text); margin-bottom: .25rem;
+}
+.spec-sub { font-size: .85rem; color: var(--text3); font-family: var(--mono); margin-bottom: 1.5rem; letter-spacing: .5px; }
+.spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: .75rem; }
+.spec-row {
+  display: flex; gap: 12px;
+  padding: .9rem 1rem;
+  background: var(--s3); border-radius: 8px;
+  align-items: flex-start;
+}
+.spec-label {
+  font-family: var(--mono); font-size: 10px; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 1px; white-space: nowrap;
+  min-width: 55px; padding-top: 2px;
+}
+.spec-val { font-size: .85rem; font-weight: 600; color: var(--text); line-height: 1.4; }
+.spec-note { font-size: .75rem; color: var(--text2); line-height: 1.5; margin-top: .2rem; }
+.spec-badge {
+  display: inline-block; font-size: .7rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 4px; margin-top: .3rem;
+}
+.sb-green { background: var(--green-d); color: var(--green); }
+.sb-warn { background: var(--amber-d); color: var(--amber); }
+
+/* ── COMPARISON CARD ── */
+.comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+@media (max-width: 520px) { .comp-grid { grid-template-columns: 1fr; } }
+.comp-card {
+  background: var(--s2); border: 1px solid var(--s3);
+  border-radius: 10px; padding: 1.4rem;
+}
+.comp-card.featured { border-color: var(--blue); }
+.comp-title { font-family: var(--display); font-size: 1.6rem; font-weight: 800; margin-bottom: .25rem; }
+.comp-card .comp-title { color: var(--text); }
+.comp-card.featured .comp-title { color: var(--blue); }
+.comp-item { font-size: .82rem; color: var(--text2); line-height: 1.9; display: flex; justify-content: space-between; border-bottom: 1px solid var(--s3); padding: .3rem 0; }
+.comp-item:last-of-type { border-bottom: none; }
+.comp-item span { font-weight: 600; color: var(--text); }
+
+/* ── MYTH GRID ── */
+.myth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: .85rem; margin-bottom: 1rem; }
+.myth {
+  background: var(--red-d); border: 1px solid rgba(248,81,73,.2);
+  border-radius: 10px; padding: 1.2rem;
+}
+.myth-x { font-family: var(--mono); font-size: 1.2rem; color: var(--red); margin-bottom: .5rem; font-weight: 700; }
+.myth h4 { font-size: .875rem; font-weight: 600; color: var(--red); margin-bottom: .5rem; }
+.myth p { font-size: .82rem; color: #fca5a5; line-height: 1.65; }
+.myth .truth { color: var(--green); font-weight: 600; }
+
+/* ── TASK STEPS ── */
+.task-grid { display: grid; gap: .6rem; margin: .75rem 0; }
+.step {
+  display: flex; gap: 14px;
+  padding: .9rem 1.1rem;
+  background: var(--s2); border-radius: 8px;
+  border-left: 3px solid var(--blue);
+  align-items: flex-start; transition: background .2s;
+}
+.step:hover { background: var(--s3); }
+.sn {
+  font-family: var(--mono); font-size: 11px;
+  font-weight: 700; color: var(--blue);
+  min-width: 20px; padding-top: 1px;
+}
+.sb { font-size: .85rem; color: var(--text2); line-height: 1.65; }
+.sb strong { color: var(--text); font-weight: 600; }
+.sb code {
+  font-family: var(--mono); font-size: 12px;
+  background: var(--s3); border: 1px solid var(--s4);
+  padding: 1px 6px; border-radius: 3px; color: var(--teal);
+}
+
+/* ── CODE ── */
+.code-line {
+  font-family: var(--mono); font-size: 13px;
+  background: var(--s2); border: 1px solid var(--s3);
+  border-radius: 6px; padding: .8rem 1.1rem;
+  color: var(--teal); margin: .4rem 0;
+  overflow-x: auto; display: block;
+}
+.code-line .ps { color: var(--text3); }
+
+/* ── QUIZ ── */
+.quiz-prog { display: flex; gap: 5px; margin-bottom: 1.25rem; }
+.qd { height: 3px; flex: 1; border-radius: 2px; background: var(--s3); transition: background .3s; }
+.qd.done { background: var(--green); }
+.qd.curr { background: var(--blue); }
+.qctr { font-family: var(--mono); font-size: 11px; color: var(--text3); margin-bottom: .6rem; letter-spacing: 1px; text-transform: uppercase; }
+.qtext { font-size: 1.05rem; font-weight: 600; color: var(--text); margin-bottom: 1.1rem; line-height: 1.55; }
+.qopts { display: grid; gap: 8px; }
+.qo {
+  background: var(--s2); border: 1px solid var(--s3);
+  border-radius: 8px; padding: 12px 16px;
+  font-size: .88rem; color: var(--text);
+  cursor: pointer; text-align: left;
+  font-family: var(--body); transition: all .15s;
+  display: flex; gap: 12px; align-items: center;
+}
+.qo:hover:not(:disabled) { border-color: var(--s4); background: var(--s3); }
+.qo .ql { font-family: var(--mono); font-size: 11px; color: var(--text3); min-width: 18px; flex-shrink: 0; }
+.qo.ok { background: var(--green-d); border-color: rgba(63,185,80,.4); color: var(--green); }
+.qo.ok .ql { color: var(--green); }
+.qo.no { background: var(--red-d); border-color: rgba(248,81,73,.4); color: var(--red); }
+.qo.no .ql { color: var(--red); }
+.qfb {
+  margin-top: .9rem; padding: 1rem 1.25rem;
+  border-radius: 8px; font-size: .875rem; line-height: 1.7;
+  animation: fadeUp .25s ease;
+}
+.qfb.ok { background: var(--green-d); border: 1px solid rgba(63,185,80,.3); color: #86efac; }
+.qfb.ok strong { color: var(--green); display: block; font-size: .95rem; margin-bottom: .3rem; }
+.qfb.no { background: var(--red-d); border: 1px solid rgba(248,81,73,.3); color: #fca5a5; }
+.qfb.no strong { color: var(--red); display: block; font-size: .95rem; margin-bottom: .3rem; }
+.qnext {
+  margin-top: .8rem;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
+  padding: 9px 24px; border: 1px solid var(--blue-b); border-radius: 4px;
+  background: transparent; color: var(--blue); cursor: pointer;
+  text-transform: uppercase; transition: all .2s;
+}
+.qnext:hover { background: var(--blue-d); }
+.score-wrap {
+  text-align: center; padding: 2.5rem;
+  background: var(--s2); border: 1px solid var(--s3);
+  border-radius: 10px; animation: fadeUp .4s ease;
+}
+.score-big {
+  font-family: var(--display); font-size: 5.5rem;
+  font-weight: 800; line-height: 1; margin-bottom: .5rem;
+}
+.score-wrap p { font-size: 1rem; color: var(--text2); margin-bottom: 1rem; }
+.score-wrap button {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
+  padding: 10px 28px; border: 1px solid var(--blue-b); border-radius: 4px;
+  background: transparent; color: var(--blue); cursor: pointer;
+  text-transform: uppercase; transition: all .2s;
+}
+.score-wrap button:hover { background: var(--blue-d); }
+
+/* ── PRACTICE BOX ── */
+.practice {
+  background: var(--s2); border: 1px solid var(--s3);
+  border-radius: 10px; padding: 1.5rem; margin-bottom: 1rem;
+}
+.practice-tag {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+  color: var(--teal); text-transform: uppercase; margin-bottom: .75rem;
+  padding: 4px 10px; background: var(--teal-d); border-radius: 4px;
+  display: inline-block; border: 1px solid rgba(57,208,196,.25);
+}
+.practice h4 { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: .75rem; }
+.practice p { font-size: .85rem; color: var(--text2); line-height: 1.7; margin-bottom: .5rem; }
+.method {
+  border-left: 2px solid var(--blue); padding: .8rem 1rem;
+  margin: .5rem 0; background: var(--s3); border-radius: 0 6px 6px 0;
+}
+.method-num { font-family: var(--mono); font-size: 10px; color: var(--blue); margin-bottom: .3rem; letter-spacing: 1px; }
+.method p { font-size: .83rem; color: var(--text2); margin: 0; line-height: 1.65; }
+.method strong { color: var(--text); }
+.method code { font-family: var(--mono); font-size: 12px; background: var(--s4); padding: 1px 5px; border-radius: 3px; color: var(--teal); }
+
+/* ── REVEAL ── */
+.rv { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
+.rv.vi { opacity: 1; transform: none; }
+
+/* ── FOOTER ── */
+footer {
+  position: relative; z-index: 1;
+  text-align: center; padding: 2.5rem;
+  border-top: 1px solid var(--s2);
+  font-family: var(--mono); font-size: 11px;
+  color: var(--text3); letter-spacing: 2px; text-transform: uppercase;
+}
+
+/* ── VIDEO BLOCK ── */
+.video-block {
+  margin-bottom: 1.25rem;
+}
+.video-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: .6rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.video-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: blink 1.8s ease infinite;
+  flex-shrink: 0;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+.video-frame {
+  background: #000;
+  border: 1px solid var(--s3);
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+  position: relative;
+}
+.video-frame video {
+  width: 100%; height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #000;
+}
+.video-error {
+  position: absolute; inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 2rem;
+  background: var(--s2);
+  color: var(--text2);
+}
+.video-error-icon {
+  font-size: 2.5rem;
+  color: var(--text3);
+  flex-shrink: 0;
+}
+.video-error-title {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: .4rem;
+}
+.video-error-sub {
+  font-size: .82rem;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: .35rem;
+}
+.video-error-path {
+  font-size: .8rem;
+  color: var(--text3);
+}
+.video-error code {
+  font-family: var(--mono);
+  font-size: .78rem;
+  background: var(--s3);
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: var(--teal);
+}
+.video-caption {
+  font-size: .82rem;
+  color: var(--text3);
+  margin-top: .6rem;
+  font-style: italic;
+  padding-left: .25rem;
+}
+
+@media (max-width: 600px) {
+  .ch-num { display: none; }
+  .hero h1 { font-size: 3rem; }
+  .flow { flex-direction: column; }
+  .farrow, .fbidi { transform: rotate(90deg); }
+  .g2, .g3, .g4 { grid-template-columns: 1fr; }
+  .video-error { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-radial"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+
+  <div class="hero-eyebrow">Buổi 3 · Nguyên Lý Hệ Điều Hành · TC Kinh tế – Kỹ thuật Cần Thơ</div>
+
+  <h1>Máy Tính Là Gì?<span class="line2">Kiến Trúc Bên Trong</span></h1>
+
+  <p class="hero-sub">Khám phá cấu trúc cốt lõi của máy tính từ 4 thành phần cơ bản đến kiến trúc Von Neumann 1945 vẫn đang vận hành mọi thiết bị hiện đại hôm nay.</p>
+
+  <div class="hero-meta">5 phần lý thuyết &nbsp;·&nbsp; Thực hành tại máy &nbsp;·&nbsp; 6 câu quiz cuối buổi</div>
+
+  <div class="hero-toc">
+    <a href="#p1" class="toc-btn">01 / Máy tính là gì?</a>
+    <a href="#p2" class="toc-btn">02 / Kiến trúc Von Neumann</a>
+    <a href="#p3" class="toc-btn">03 / CPU & RAM chi tiết</a>
+    <a href="#p4" class="toc-btn">04 / Đọc thông số thực tế</a>
+    <a href="#p5" class="toc-btn">05 / Thực hành & Bài tập</a>
+    <a href="#p6" class="toc-btn">06 / Ôn tập &amp; Quiz</a>
+  </div>
+
+  <div class="scroll-cue">↓ &nbsp; bắt đầu học</div>
+</section>
+
+<nav class="snav">
+  <a href="#p1" class="on">01 · Máy tính</a>
+  <a href="#p2">02 · Von Neumann</a>
+  <a href="#p3">03 · CPU & RAM</a>
+  <a href="#p4">04 · Thông số</a>
+  <a href="#p5">05 · Thực hành</a>
+  <a href="#p6">06 · Quiz</a>
+</nav>
+
+<div class="page">
+
+<!-- ══════════ P1: MÁY TÍNH LÀ GÌ? ══════════ -->
+<div class="sep"></div>
+<section id="p1">
+<div class="wrap">
+  <div class="ch-head rv">
+    <div class="ch-num">01</div>
+    <div class="ch-eyebrow">Phần 1 · Nền tảng</div>
+    <h2 class="ch-title">Máy tính <span class="ac">là gì?</span></h2>
+    <p class="ch-desc">Máy tính là thiết bị điện tử có khả năng nhận, xử lý, lưu trữ và xuất dữ liệu một cách tự động theo chương trình được lập trình sẵn.</p>
+  </div>
+
+  <div class="card rv">
+    <div class="card-accent"></div>
+    <h3>Hình ảnh dễ nhớ — "Người thợ siêu thông minh"</h3>
+    <p>Em đưa <strong>nguyên liệu vào</strong> (gõ phím, chạm màn hình) → người thợ <strong>xử lý</strong> (CPU tính toán) → lấy dụng cụ từ <strong>kho</strong> (RAM) → trả <strong>sản phẩm</strong> cho em (hiện màn hình, phát âm thanh).</p>
+  </div>
+
+  <div class="rv">
+    <div class="flow-wrap">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:1rem">Luồng dữ liệu trong mọi máy tính</div>
+      <div class="flow">
+        <div class="fn fn-b"><div class="fn-title">ĐẦU VÀO</div><div class="fn-sub">Bàn phím, chuột, cảm ứng, camera, micro</div></div>
+        <div class="farrow">→</div>
+        <div class="fn fn-a"><div class="fn-title">XỬ LÝ (CPU)</div><div class="fn-sub">Bộ não tính toán và điều phối</div></div>
+        <div class="fbidi">⇄</div>
+        <div class="fn fn-p"><div class="fn-title">LƯU TRỮ</div><div class="fn-sub">RAM (tạm) + HDD/SSD (lâu dài)</div></div>
+        <div class="farrow">→</div>
+        <div class="fn fn-g"><div class="fn-title">ĐẦU RA</div><div class="fn-sub">Màn hình, loa, máy in</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g4 rv">
+    <div class="kcard">
+      <div class="kcard-top"><div class="kcard-icon ki-blue">⌨️</div><div><h4>Đầu vào (Input)</h4></div></div>
+      <p>Bàn phím, chuột, camera, micro, máy quét</p>
+      <div class="tags"><span class="tag tb">Miệng & tai của máy</span></div>
+    </div>
+    <div class="kcard">
+      <div class="kcard-top"><div class="kcard-icon ki-amber">🧠</div><div><h4>Xử lý (CPU)</h4></div></div>
+      <p>Intel, AMD, Apple M4 — thực hiện mọi phép tính</p>
+      <div class="tags"><span class="tag ta">Não của máy</span></div>
+    </div>
+    <div class="kcard">
+      <div class="kcard-top"><div class="kcard-icon ki-purple">💾</div><div><h4>Lưu trữ (Storage)</h4></div></div>
+      <p>RAM (bàn làm việc) + HDD/SSD (tủ hồ sơ)</p>
+      <div class="tags"><span class="tag tp">Bộ nhớ ngắn & dài hạn</span></div>
+    </div>
+    <div class="kcard">
+      <div class="kcard-top"><div class="kcard-icon ki-green">🖥️</div><div><h4>Đầu ra (Output)</h4></div></div>
+      <p>Màn hình, loa, máy in, máy chiếu</p>
+      <div class="tags"><span class="tag tg">Miệng & tay của máy</span></div>
+    </div>
+  </div>
+
+  <div class="alert a-info rv">
+    <span class="alert-ico">💬</span>
+    <div>
+      <h4>Ví dụ thực tế — gõ tin nhắn Zalo</h4>
+      <p><strong>Bàn phím</strong> = đầu vào (gõ chữ) → <strong>CPU</strong> = xử lý (chuyển ký tự thành tín hiệu số) → <strong>RAM</strong> = lưu tạm tin nhắn đang soạn → <strong>Màn hình</strong> = đầu ra (hiển thị kết quả)</p>
+    </div>
+  </div>
+
+  <div class="card rv">
+    <div class="card-accent t"></div>
+    <h3>Phần cứng vs Phần mềm</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th></th><th>Phần cứng (Hardware)</th><th>Phần mềm (Software)</th></tr></thead>
+      <tbody>
+        <tr><td>Là gì?</td><td>Linh kiện vật lý, sờ được</td><td>Chương trình, ứng dụng, dữ liệu</td></tr>
+        <tr><td>Ví dụ</td><td>CPU, RAM, màn hình, bàn phím</td><td>Windows, Chrome, Zalo, Word</td></tr>
+        <tr><td>Khi hỏng</td><td class="bad">Sửa / thay linh kiện</td><td class="ok">Cài lại hoặc update</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="alert a-info" style="margin-top:.75rem;margin-bottom:0">
+      <span class="alert-ico">💡</span>
+      <div><p><strong>Mẹo nhớ:</strong> Phần <em>cứng</em> = sờ được. Phần <em>mềm</em> = không sờ được, chỉ nhìn thấy trên màn hình.</p></div>
+    </div>
+  </div>
+<div class="card rv" style="margin-top: 1.5rem;">
+    <div class="card-accent p"></div>
+    <h3>Phân loại máy tính hiện nay</h3>
+    <p>Máy tính được chia thành nhiều loại dựa trên kích thước, hiệu năng và mục đích sử dụng.</p>
+
+    <div class="g3" style="margin-top: 1.5rem;">
+
+      <!-- 1. Siêu máy tính -->
+      <div class="kcard" style="display:flex;flex-direction:column;border-top:3px solid var(--red);">
+        <svg viewBox="0 0 340 140" width="100%" style="height:130px;border-radius:6px;margin-bottom:1rem;border:1px solid var(--s4);display:block" aria-label="Siêu máy tính">
+          <rect width="340" height="140" fill="#0d0a14"/>
+          <!-- Rack cabinets -->
+          <rect x="18" y="16" width="44" height="108" rx="4" fill="#1a0f2e" stroke="#7c3aed" stroke-width="1.2"/>
+          <rect x="68" y="16" width="44" height="108" rx="4" fill="#1a0f2e" stroke="#7c3aed" stroke-width="1.2"/>
+          <rect x="118" y="16" width="44" height="108" rx="4" fill="#1a0f2e" stroke="#7c3aed" stroke-width="1.2"/>
+          <rect x="168" y="16" width="44" height="108" rx="4" fill="#1a0f2e" stroke="#7c3aed" stroke-width="1.2"/>
+          <!-- Blade LEDs on each rack -->
+          <rect x="24" y="24" width="32" height="4" rx="1" fill="#bc8cff" opacity=".9"/>
+          <rect x="24" y="32" width="32" height="4" rx="1" fill="#bc8cff" opacity=".6"/>
+          <rect x="24" y="40" width="32" height="4" rx="1" fill="#f85149" opacity=".8"/>
+          <rect x="24" y="48" width="32" height="4" rx="1" fill="#bc8cff" opacity=".7"/>
+          <rect x="24" y="56" width="32" height="4" rx="1" fill="#58a6ff" opacity=".8"/>
+          <rect x="24" y="64" width="32" height="4" rx="1" fill="#bc8cff" opacity=".5"/>
+          <rect x="24" y="72" width="32" height="4" rx="1" fill="#3fb950" opacity=".9"/>
+          <rect x="24" y="80" width="32" height="4" rx="1" fill="#bc8cff" opacity=".6"/>
+          <rect x="24" y="88" width="32" height="4" rx="1" fill="#58a6ff" opacity=".7"/>
+          <rect x="24" y="96" width="32" height="4" rx="1" fill="#bc8cff" opacity=".5"/>
+          <rect x="24" y="104" width="32" height="4" rx="1" fill="#f85149" opacity=".6"/>
+          <rect x="74" y="24" width="32" height="4" rx="1" fill="#3fb950" opacity=".9"/>
+          <rect x="74" y="32" width="32" height="4" rx="1" fill="#bc8cff" opacity=".7"/>
+          <rect x="74" y="40" width="32" height="4" rx="1" fill="#58a6ff" opacity=".8"/>
+          <rect x="74" y="48" width="32" height="4" rx="1" fill="#bc8cff" opacity=".5"/>
+          <rect x="74" y="56" width="32" height="4" rx="1" fill="#f85149" opacity=".7"/>
+          <rect x="74" y="64" width="32" height="4" rx="1" fill="#3fb950" opacity=".6"/>
+          <rect x="74" y="72" width="32" height="4" rx="1" fill="#bc8cff" opacity=".8"/>
+          <rect x="74" y="80" width="32" height="4" rx="1" fill="#58a6ff" opacity=".6"/>
+          <rect x="74" y="88" width="32" height="4" rx="1" fill="#bc8cff" opacity=".5"/>
+          <rect x="74" y="96" width="32" height="4" rx="1" fill="#3fb950" opacity=".7"/>
+          <rect x="74" y="104" width="32" height="4" rx="1" fill="#bc8cff" opacity=".4"/>
+          <rect x="124" y="24" width="32" height="4" rx="1" fill="#58a6ff" opacity=".9"/>
+          <rect x="124" y="32" width="32" height="4" rx="1" fill="#bc8cff" opacity=".7"/>
+          <rect x="124" y="40" width="32" height="4" rx="1" fill="#3fb950" opacity=".6"/>
+          <rect x="124" y="48" width="32" height="4" rx="1" fill="#bc8cff" opacity=".8"/>
+          <rect x="124" y="56" width="32" height="4" rx="1" fill="#f85149" opacity=".5"/>
+          <rect x="124" y="64" width="32" height="4" rx="1" fill="#58a6ff" opacity=".7"/>
+          <rect x="124" y="72" width="32" height="4" rx="1" fill="#bc8cff" opacity=".6"/>
+          <rect x="124" y="80" width="32" height="4" rx="1" fill="#3fb950" opacity=".8"/>
+          <rect x="124" y="88" width="32" height="4" rx="1" fill="#bc8cff" opacity=".5"/>
+          <rect x="124" y="96" width="32" height="4" rx="1" fill="#58a6ff" opacity=".6"/>
+          <rect x="124" y="104" width="32" height="4" rx="1" fill="#bc8cff" opacity=".4"/>
+          <rect x="174" y="24" width="32" height="4" rx="1" fill="#bc8cff" opacity=".8"/>
+          <rect x="174" y="32" width="32" height="4" rx="1" fill="#58a6ff" opacity=".6"/>
+          <rect x="174" y="40" width="32" height="4" rx="1" fill="#bc8cff" opacity=".7"/>
+          <rect x="174" y="48" width="32" height="4" rx="1" fill="#3fb950" opacity=".5"/>
+          <rect x="174" y="56" width="32" height="4" rx="1" fill="#bc8cff" opacity=".9"/>
+          <rect x="174" y="64" width="32" height="4" rx="1" fill="#f85149" opacity=".6"/>
+          <rect x="174" y="72" width="32" height="4" rx="1" fill="#bc8cff" opacity=".7"/>
+          <rect x="174" y="80" width="32" height="4" rx="1" fill="#58a6ff" opacity=".5"/>
+          <rect x="174" y="88" width="32" height="4" rx="1" fill="#bc8cff" opacity=".8"/>
+          <rect x="174" y="96" width="32" height="4" rx="1" fill="#3fb950" opacity=".6"/>
+          <rect x="174" y="104" width="32" height="4" rx="1" fill="#bc8cff" opacity=".4"/>
+          <!-- Network lines connecting racks -->
+          <path d="M40 12 L90 12 M90 12 L140 12 M140 12 L190 12" stroke="#bc8cff" stroke-width=".8" opacity=".4"/>
+          <!-- Stats panel right -->
+          <rect x="228" y="16" width="96" height="108" rx="6" fill="#120e1e" stroke="rgba(188,140,255,.3)" stroke-width="1"/>
+          <text x="276" y="38" text-anchor="middle" font-family="monospace" font-size="9" fill="#bc8cff" opacity=".7">PETAFLOPS</text>
+          <text x="276" y="55" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#bc8cff">1,000+</text>
+          <line x1="238" y1="65" x2="314" y2="65" stroke="rgba(188,140,255,.2)" stroke-width="1"/>
+          <text x="276" y="80" text-anchor="middle" font-family="monospace" font-size="8" fill="#8b949e">CPU Cores</text>
+          <text x="276" y="95" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#58a6ff">Triệu nhân</text>
+          <text x="276" y="112" text-anchor="middle" font-family="monospace" font-size="8" fill="#3fb950">ONLINE ●</text>
+        </svg>
+        <div class="kcard-top"><div class="kcard-icon ki-red" style="background:rgba(248,81,73,.14)">⚡</div><div><h4>Siêu máy tính</h4></div></div>
+        <p>Hiệu năng cực cao, dùng dự báo thời tiết, nghiên cứu hạt nhân, mô phỏng vũ trụ, AI quy mô lớn.</p>
+        <div class="tags"><span class="tag tr">Supercomputer</span></div>
+        <p style="font-size:.75rem;color:var(--text3);margin-top:.5rem;font-style:italic">VD: Fugaku (Nhật), Frontier (Mỹ)</p>
+      </div>
+
+      <!-- 2. Máy tính lớn (Mainframe) -->
+      <div class="kcard" style="display:flex;flex-direction:column;border-top:3px solid var(--amber);">
+        <svg viewBox="0 0 340 140" width="100%" style="height:130px;border-radius:6px;margin-bottom:1rem;border:1px solid var(--s4);display:block" aria-label="Mainframe">
+          <rect width="340" height="140" fill="#0d0a06"/>
+          <!-- Main cabinet body -->
+          <rect x="80" y="10" width="180" height="120" rx="6" fill="#1a1206" stroke="#d29922" stroke-width="1.5"/>
+          <!-- Top panel -->
+          <rect x="88" y="18" width="164" height="22" rx="3" fill="#26190a" stroke="rgba(210,153,34,.3)" stroke-width="1"/>
+          <text x="170" y="33" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#d29922">IBM Z-SERIES</text>
+          <!-- Horizontal blade slots -->
+          <rect x="90" y="48" width="160" height="8" rx="2" fill="#1f1508" stroke="rgba(210,153,34,.25)" stroke-width="1"/>
+          <rect x="90" y="60" width="160" height="8" rx="2" fill="#1f1508" stroke="rgba(210,153,34,.25)" stroke-width="1"/>
+          <rect x="90" y="72" width="160" height="8" rx="2" fill="#1f1508" stroke="rgba(210,153,34,.25)" stroke-width="1"/>
+          <rect x="90" y="84" width="160" height="8" rx="2" fill="#1f1508" stroke="rgba(210,153,34,.25)" stroke-width="1"/>
+          <rect x="90" y="96" width="160" height="8" rx="2" fill="#1f1508" stroke="rgba(210,153,34,.25)" stroke-width="1"/>
+          <!-- Status LEDs on each slot -->
+          <circle cx="98" cy="52" r="3" fill="#3fb950"/><circle cx="108" cy="52" r="3" fill="#3fb950"/><circle cx="118" cy="52" r="3" fill="#d29922"/>
+          <circle cx="98" cy="64" r="3" fill="#3fb950"/><circle cx="108" cy="64" r="3" fill="#3fb950"/><circle cx="118" cy="64" r="3" fill="#3fb950"/>
+          <circle cx="98" cy="76" r="3" fill="#d29922"/><circle cx="108" cy="76" r="3" fill="#3fb950"/><circle cx="118" cy="76" r="3" fill="#3fb950"/>
+          <circle cx="98" cy="88" r="3" fill="#3fb950"/><circle cx="108" cy="88" r="3" fill="#f85149"/><circle cx="118" cy="88" r="3" fill="#3fb950"/>
+          <circle cx="98" cy="100" r="3" fill="#3fb950"/><circle cx="108" cy="100" r="3" fill="#3fb950"/><circle cx="118" cy="100" r="3" fill="#d29922"/>
+          <!-- Bar graph right side -->
+          <rect x="210" y="98" width="12" height="20" rx="1" fill="rgba(210,153,34,.7)"/>
+          <rect x="226" y="80" width="12" height="38" rx="1" fill="rgba(210,153,34,.8)"/>
+          <!-- Labels below cabinet -->
+          <text x="170" y="124" text-anchor="middle" font-family="monospace" font-size="8" fill="rgba(210,153,34,.5)">99.999% UPTIME · NGÂN HÀNG · HÀNG KHÔNG</text>
+        </svg>
+        <div class="kcard-top"><div class="kcard-icon ki-amber">🏢</div><div><h4>Máy tính lớn</h4></div></div>
+        <p>Dùng trong ngân hàng, hàng không, xử lý hàng triệu giao dịch đồng thời, độ tin cậy cực cao.</p>
+        <div class="tags"><span class="tag ta">Mainframe</span></div>
+        <p style="font-size:.75rem;color:var(--text3);margin-top:.5rem;font-style:italic">VD: IBM Z-series</p>
+      </div>
+
+      <!-- 3. Máy tính cá nhân -->
+      <div class="kcard" style="display:flex;flex-direction:column;border-top:3px solid var(--blue);">
+        <svg viewBox="0 0 340 140" width="100%" style="height:130px;border-radius:6px;margin-bottom:1rem;border:1px solid var(--s4);display:block" aria-label="PC và Laptop">
+          <rect width="340" height="140" fill="#060c18"/>
+          <!-- Laptop left -->
+          <rect x="20" y="28" width="130" height="84" rx="5" fill="#0d1528" stroke="#58a6ff" stroke-width="1.2"/>
+          <rect x="26" y="34" width="118" height="68" rx="3" fill="#0a1020"/>
+          <!-- Screen content mockup -->
+          <rect x="30" y="38" width="110" height="8" rx="2" fill="rgba(88,166,255,.25)"/>
+          <rect x="30" y="50" width="80" height="5" rx="1" fill="rgba(88,166,255,.15)"/>
+          <rect x="30" y="58" width="95" height="5" rx="1" fill="rgba(88,166,255,.12)"/>
+          <rect x="30" y="66" width="60" height="5" rx="1" fill="rgba(88,166,255,.1)"/>
+          <!-- Taskbar -->
+          <rect x="30" y="90" width="110" height="8" rx="1" fill="rgba(88,166,255,.18)"/>
+          <!-- Keyboard base -->
+          <rect x="14" y="112" width="142" height="10" rx="3" fill="#0d1528" stroke="#58a6ff" stroke-width="1"/>
+          <text x="85" y="121" text-anchor="middle" font-family="monospace" font-size="7" fill="rgba(88,166,255,.4)">LAPTOP</text>
+
+          <!-- Desktop / monitor right -->
+          <rect x="186" y="18" width="130" height="88" rx="5" fill="#0d1528" stroke="rgba(88,166,255,.5)" stroke-width="1"/>
+          <rect x="192" y="24" width="118" height="72" rx="3" fill="#060f20"/>
+          <!-- Desktop screen content -->
+          <rect x="196" y="28" width="50" height="62" rx="2" fill="rgba(88,166,255,.07)" stroke="rgba(88,166,255,.15)" stroke-width=".5"/>
+          <rect x="254" y="28" width="50" height="28" rx="2" fill="rgba(63,185,80,.08)" stroke="rgba(63,185,80,.15)" stroke-width=".5"/>
+          <rect x="254" y="60" width="50" height="28" rx="2" fill="rgba(210,153,34,.07)" stroke="rgba(210,153,34,.15)" stroke-width=".5"/>
+          <text x="221" y="62" text-anchor="middle" font-family="monospace" font-size="7" fill="rgba(88,166,255,.5)">FILES</text>
+          <!-- Monitor stand -->
+          <rect x="244" y="106" width="12" height="16" rx="2" fill="rgba(88,166,255,.3)"/>
+          <rect x="234" y="120" width="32" height="5" rx="2" fill="rgba(88,166,255,.25)"/>
+          <text x="251" y="136" text-anchor="middle" font-family="monospace" font-size="7" fill="rgba(88,166,255,.4)">DESKTOP PC</text>
+        </svg>
+        <div class="kcard-top"><div class="kcard-icon ki-blue">💻</div><div><h4>Máy tính cá nhân</h4></div></div>
+        <p>Phổ biến nhất, dùng học tập, làm việc, giải trí hàng ngày cho cá nhân.</p>
+        <div class="tags"><span class="tag tb">PC / Laptop</span></div>
+        <p style="font-size:.75rem;color:var(--text3);margin-top:.5rem;font-style:italic">VD: Dell, HP, MacBook</p>
+      </div>
+
+      <!-- 4. Máy tính bảng & Smartphone -->
+      <div class="kcard" style="display:flex;flex-direction:column;border-top:3px solid var(--green);">
+        <svg viewBox="0 0 340 140" width="100%" style="height:130px;border-radius:6px;margin-bottom:1rem;border:1px solid var(--s4);display:block" aria-label="Tablet và Smartphone">
+          <rect width="340" height="140" fill="#060e08"/>
+          <!-- Tablet -->
+          <rect x="30" y="12" width="150" height="116" rx="10" fill="#0a1a0c" stroke="#3fb950" stroke-width="1.5"/>
+          <rect x="38" y="20" width="134" height="100" rx="5" fill="#060e08"/>
+          <!-- App grid on tablet -->
+          <rect x="44" y="26" width="28" height="28" rx="5" fill="rgba(63,185,80,.2)" stroke="rgba(63,185,80,.3)" stroke-width=".8"/>
+          <rect x="78" y="26" width="28" height="28" rx="5" fill="rgba(88,166,255,.15)" stroke="rgba(88,166,255,.25)" stroke-width=".8"/>
+          <rect x="112" y="26" width="28" height="28" rx="5" fill="rgba(210,153,34,.15)" stroke="rgba(210,153,34,.25)" stroke-width=".8"/>
+          <rect x="44" y="60" width="28" height="28" rx="5" fill="rgba(248,81,73,.15)" stroke="rgba(248,81,73,.25)" stroke-width=".8"/>
+          <rect x="78" y="60" width="28" height="28" rx="5" fill="rgba(188,140,255,.15)" stroke="rgba(188,140,255,.25)" stroke-width=".8"/>
+          <rect x="112" y="60" width="28" height="28" rx="5" fill="rgba(57,208,196,.15)" stroke="rgba(57,208,196,.25)" stroke-width=".8"/>
+          <rect x="44" y="94" width="90" height="8" rx="4" fill="rgba(63,185,80,.25)"/>
+          <!-- Camera on tablet -->
+          <circle cx="105" cy="16" r="3" fill="rgba(63,185,80,.4)"/>
+          <!-- Smartphone right -->
+          <rect x="220" y="24" width="80" height="92" rx="10" fill="#0a1a0c" stroke="rgba(63,185,80,.6)" stroke-width="1.2"/>
+          <rect x="226" y="34" width="68" height="72" rx="4" fill="#060e08"/>
+          <!-- App icons on phone -->
+          <rect x="230" y="38" width="18" height="18" rx="4" fill="rgba(63,185,80,.2)"/>
+          <rect x="252" y="38" width="18" height="18" rx="4" fill="rgba(88,166,255,.15)"/>
+          <rect x="274" y="38" width="18" height="18" rx="4" fill="rgba(210,153,34,.15)"/>
+          <rect x="230" y="60" width="18" height="18" rx="4" fill="rgba(248,81,73,.15)"/>
+          <rect x="252" y="60" width="18" height="18" rx="4" fill="rgba(188,140,255,.15)"/>
+          <rect x="274" y="60" width="18" height="18" rx="4" fill="rgba(57,208,196,.15)"/>
+          <rect x="230" y="82" width="60" height="6" rx="3" fill="rgba(63,185,80,.2)"/>
+          <!-- Camera notch phone -->
+          <circle cx="260" cy="30" r="3" fill="rgba(63,185,80,.5)"/>
+          <!-- Home button -->
+          <circle cx="260" cy="110" r="5" fill="none" stroke="rgba(63,185,80,.4)" stroke-width="1"/>
+        </svg>
+        <div class="kcard-top"><div class="kcard-icon ki-green">📱</div><div><h4>Máy tính bảng & ĐT</h4></div></div>
+        <p>Nhỏ gọn, màn hình cảm ứng, mang theo mọi lúc mọi nơi, kết nối di động.</p>
+        <div class="tags"><span class="tag tg">Tablet / Smartphone</span></div>
+        <p style="font-size:.75rem;color:var(--text3);margin-top:.5rem;font-style:italic">VD: iPad, Samsung Galaxy</p>
+      </div>
+
+      <!-- 5. Máy tính nhúng -->
+      <div class="kcard" style="display:flex;flex-direction:column;border-top:3px solid var(--teal);">
+        <svg viewBox="0 0 340 140" width="100%" style="height:130px;border-radius:6px;margin-bottom:1rem;border:1px solid var(--s4);display:block" aria-label="Máy tính nhúng">
+          <rect width="340" height="140" fill="#060d0d"/>
+          <!-- PCB board -->
+          <rect x="20" y="18" width="180" height="104" rx="4" fill="#0a1a12" stroke="rgba(57,208,196,.4)" stroke-width="1.2"/>
+          <!-- Chip / CPU center -->
+          <rect x="68" y="46" width="62" height="48" rx="4" fill="#0e2020" stroke="#39d0c4" stroke-width="1.5"/>
+          <text x="99" y="67" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#39d0c4">ARM</text>
+          <text x="99" y="80" text-anchor="middle" font-family="monospace" font-size="7" fill="rgba(57,208,196,.6)">Cortex-A</text>
+          <text x="99" y="90" text-anchor="middle" font-family="monospace" font-size="6" fill="rgba(57,208,196,.4)">SoC</text>
+          <!-- Pin legs -->
+          <line x1="68" y1="50" x2="26" y2="50" stroke="rgba(57,208,196,.4)" stroke-width=".8"/>
+          <line x1="68" y1="58" x2="26" y2="58" stroke="rgba(57,208,196,.3)" stroke-width=".8"/>
+          <line x1="68" y1="66" x2="26" y2="66" stroke="rgba(57,208,196,.4)" stroke-width=".8"/>
+          <line x1="68" y1="74" x2="26" y2="74" stroke="rgba(57,208,196,.3)" stroke-width=".8"/>
+          <line x1="68" y1="82" x2="26" y2="82" stroke="rgba(57,208,196,.4)" stroke-width=".8"/>
+          <line x1="68" y1="90" x2="26" y2="90" stroke="rgba(57,208,196,.3)" stroke-width=".8"/>
+          <line x1="130" y1="50" x2="192" y2="50" stroke="rgba(57,208,196,.4)" stroke-width=".8"/>
+          <line x1="130" y1="60" x2="192" y2="60" stroke="rgba(57,208,196,.3)" stroke-width=".8"/>
+          <line x1="130" y1="70" x2="192" y2="70" stroke="rgba(57,208,196,.4)" stroke-width=".8"/>
+          <line x1="130" y1="80" x2="192" y2="80" stroke="rgba(57,208,196,.3)" stroke-width=".8"/>
+          <line x1="130" y1="90" x2="192" y2="90" stroke="rgba(57,208,196,.4)" stroke-width=".8"/>
+          <line x1="80" y1="46" x2="80" y2="22" stroke="rgba(57,208,196,.3)" stroke-width=".8"/>
+          <line x1="99" y1="46" x2="99" y2="22" stroke="rgba(57,208,196,.4)" stroke-width=".8"/>
+          <line x1="118" y1="46" x2="118" y2="22" stroke="rgba(57,208,196,.3)" stroke-width=".8"/>
+          <line x1="80" y1="94" x2="80" y2="118" stroke="rgba(57,208,196,.3)" stroke-width=".8"/>
+          <line x1="99" y1="94" x2="99" y2="118" stroke="rgba(57,208,196,.4)" stroke-width=".8"/>
+          <line x1="118" y1="94" x2="118" y2="118" stroke="rgba(57,208,196,.3)" stroke-width=".8"/>
+          <!-- Small components -->
+          <rect x="26" y="26" width="14" height="10" rx="2" fill="rgba(57,208,196,.2)" stroke="rgba(57,208,196,.35)" stroke-width=".8"/>
+          <rect x="44" y="26" width="10" height="10" rx="2" fill="rgba(57,208,196,.15)" stroke="rgba(57,208,196,.3)" stroke-width=".8"/>
+          <!-- LED indicator -->
+          <circle cx="180" cy="28" r="5" fill="#3fb950" opacity=".9"/>
+          <!-- Right side: use cases -->
+          <rect x="226" y="18" width="96" height="104" rx="6" fill="#0a1208" stroke="rgba(57,208,196,.2)" stroke-width="1"/>
+          <text x="274" y="36" text-anchor="middle" font-family="monospace" font-size="8" fill="rgba(57,208,196,.7)">NHÚNG VÀO</text>
+          <text x="250" y="55" font-family="monospace" font-size="9" fill="#8b949e">🚗  Ô tô</text>
+          <text x="250" y="72" font-family="monospace" font-size="9" fill="#8b949e">📺  Smart TV</text>
+          <text x="250" y="89" font-family="monospace" font-size="9" fill="#8b949e">❄️  Tủ lạnh</text>
+          <text x="250" y="106" font-family="monospace" font-size="9" fill="#8b949e">🏭  Máy CNC</text>
+        </svg>
+        <div class="kcard-top"><div class="kcard-icon ki-teal">🔧</div><div><h4>Máy tính nhúng</h4></div></div>
+        <p>Tích hợp trong thiết bị: TV thông minh, tủ lạnh, ô tô, điều hòa, máy CNC...</p>
+        <div class="tags"><span class="tag tt">Embedded Computer</span></div>
+        <p style="font-size:.75rem;color:var(--text3);margin-top:.5rem;font-style:italic">VD: Chip ARM trong xe hơi</p>
+      </div>
+
+      <!-- 6. Máy chủ & Đám mây -->
+      <div class="kcard" style="display:flex;flex-direction:column;border-top:3px solid var(--purple);">
+        <svg viewBox="0 0 340 140" width="100%" style="height:130px;border-radius:6px;margin-bottom:1rem;border:1px solid var(--s4);display:block" aria-label="Server và Cloud">
+          <rect width="340" height="140" fill="#0c080f"/>
+          <!-- Server rack stack -->
+          <rect x="20" y="16" width="160" height="18" rx="3" fill="#160d24" stroke="rgba(188,140,255,.35)" stroke-width="1"/>
+          <rect x="20" y="38" width="160" height="18" rx="3" fill="#160d24" stroke="rgba(188,140,255,.35)" stroke-width="1"/>
+          <rect x="20" y="60" width="160" height="18" rx="3" fill="#160d24" stroke="rgba(188,140,255,.35)" stroke-width="1"/>
+          <rect x="20" y="82" width="160" height="18" rx="3" fill="#160d24" stroke="rgba(188,140,255,.35)" stroke-width="1"/>
+          <rect x="20" y="104" width="160" height="18" rx="3" fill="#160d24" stroke="rgba(188,140,255,.35)" stroke-width="1"/>
+          <!-- LEDs on each server row -->
+          <circle cx="30" cy="25" r="3" fill="#3fb950"/><circle cx="40" cy="25" r="3" fill="#3fb950"/><circle cx="50" cy="25" r="3" fill="#d29922"/>
+          <circle cx="30" cy="47" r="3" fill="#3fb950"/><circle cx="40" cy="47" r="3" fill="#3fb950"/><circle cx="50" cy="47" r="3" fill="#3fb950"/>
+          <circle cx="30" cy="69" r="3" fill="#f85149"/><circle cx="40" cy="69" r="3" fill="#3fb950"/><circle cx="50" cy="69" r="3" fill="#3fb950"/>
+          <circle cx="30" cy="91" r="3" fill="#3fb950"/><circle cx="40" cy="91" r="3" fill="#3fb950"/><circle cx="50" cy="91" r="3" fill="#d29922"/>
+          <circle cx="30" cy="113" r="3" fill="#3fb950"/><circle cx="40" cy="113" r="3" fill="#3fb950"/><circle cx="50" cy="113" r="3" fill="#3fb950"/>
+          <!-- Bar fills on each row -->
+          <rect x="62" y="21" width="100" height="8" rx="1" fill="rgba(188,140,255,.18)"/>
+          <rect x="62" y="21" width="72" height="8" rx="1" fill="rgba(188,140,255,.4)"/>
+          <rect x="62" y="43" width="100" height="8" rx="1" fill="rgba(188,140,255,.18)"/>
+          <rect x="62" y="43" width="88" height="8" rx="1" fill="rgba(188,140,255,.4)"/>
+          <rect x="62" y="65" width="100" height="8" rx="1" fill="rgba(188,140,255,.18)"/>
+          <rect x="62" y="65" width="55" height="8" rx="1" fill="rgba(188,140,255,.3)"/>
+          <rect x="62" y="87" width="100" height="8" rx="1" fill="rgba(188,140,255,.18)"/>
+          <rect x="62" y="87" width="94" height="8" rx="1" fill="rgba(188,140,255,.4)"/>
+          <rect x="62" y="109" width="100" height="8" rx="1" fill="rgba(188,140,255,.18)"/>
+          <rect x="62" y="109" width="78" height="8" rx="1" fill="rgba(188,140,255,.4)"/>
+          <!-- Cloud symbol right -->
+          <ellipse cx="264" cy="52" rx="40" ry="24" fill="rgba(188,140,255,.1)" stroke="rgba(188,140,255,.35)" stroke-width="1.2"/>
+          <ellipse cx="242" cy="60" rx="26" ry="18" fill="rgba(188,140,255,.1)" stroke="rgba(188,140,255,.3)" stroke-width="1"/>
+          <ellipse cx="286" cy="60" rx="26" ry="18" fill="rgba(188,140,255,.1)" stroke="rgba(188,140,255,.3)" stroke-width="1"/>
+          <rect x="230" y="60" width="68" height="22" rx="0" fill="rgba(188,140,255,.08)"/>
+          <text x="264" y="56" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#bc8cff">CLOUD</text>
+          <!-- Connection lines from server to cloud -->
+          <line x1="186" y1="30" x2="224" y2="52" stroke="rgba(188,140,255,.3)" stroke-width=".8" stroke-dasharray="3 2"/>
+          <line x1="186" y1="69" x2="224" y2="68" stroke="rgba(188,140,255,.3)" stroke-width=".8" stroke-dasharray="3 2"/>
+          <line x1="186" y1="106" x2="224" y2="82" stroke="rgba(188,140,255,.3)" stroke-width=".8" stroke-dasharray="3 2"/>
+          <!-- Users below cloud -->
+          <text x="240" y="96" font-family="monospace" font-size="9" fill="#8b949e">👤 👤 👤</text>
+          <text x="248" y="110" font-family="monospace" font-size="7" fill="rgba(188,140,255,.5)">Hàng tỷ người dùng</text>
+          <text x="248" y="122" font-family="monospace" font-size="7" fill="rgba(188,140,255,.4)">Google · AWS · Azure</text>
+        </svg>
+        <div class="kcard-top"><div class="kcard-icon ki-purple">☁️</div><div><h4>Máy chủ & Đám mây</h4></div></div>
+        <p>Lưu trữ và cung cấp dịch vụ cho hàng triệu người dùng qua Internet 24/7.</p>
+        <div class="tags"><span class="tag tp">Server / Cloud</span></div>
+        <p style="font-size:.75rem;color:var(--text3);margin-top:.5rem;font-style:italic">VD: Google Cloud, AWS, Azure</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card rv" style="margin-top: 1rem;">
+    <div class="card-accent" style="width:100%; background:linear-gradient(90deg, var(--red), var(--amber), var(--green), var(--blue));"></div>
+    <h3>Lịch sử phát triển máy tính</h3>
+    <p>Từ những hệ thống khổng lồ dùng ống chân không đến kỷ nguyên trí tuệ nhân tạo.</p>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 1rem; margin-top: 1rem;">
+      <div class="kcard" style="border-top: 3px solid var(--red); padding: 1.2rem;">
+        <h4 style="color:var(--red); font-family:var(--display); font-size:1.1rem; margin-bottom:0">Thế hệ 1</h4>
+        <p style="font-family:var(--mono); font-size:10px; color:var(--text3); margin-bottom:.5rem">1945–1955</p>
+        <span class="tag tr" style="margin-bottom:.5rem; display:inline-block">Ống chân không</span>
+        <p style="font-size:.8rem">Máy tính khổng lồ (chiếm cả phòng), tiêu tốn điện cực nhiều, hay hỏng hóc.</p>
+        <p style="font-size:.75rem;color:var(--red);margin-top:.5rem;font-style:italic;font-weight:600">ENIAC, UNIVAC</p>
+      </div>
+      
+      <div class="kcard" style="border-top: 3px solid #f97316; padding: 1.2rem;">
+        <h4 style="color:#f97316; font-family:var(--display); font-size:1.1rem; margin-bottom:0">Thế hệ 2</h4>
+        <p style="font-family:var(--mono); font-size:10px; color:var(--text3); margin-bottom:.5rem">1955–1965</p>
+        <span class="tag" style="background:rgba(249,115,22,.12); color:#f97316; border:1px solid rgba(249,115,22,.25); margin-bottom:.5rem; display:inline-block">Bóng bán dẫn</span>
+        <p style="font-size:.8rem">Nhỏ hơn, đáng tin cậy hơn, ra đời ngôn ngữ FORTRAN, COBOL.</p>
+        <p style="font-size:.75rem;color:#f97316;margin-top:.5rem;font-style:italic;font-weight:600">IBM 7094, CDC 1604</p>
+      </div>
+      
+      <div class="kcard" style="border-top: 3px solid var(--amber); padding: 1.2rem;">
+        <h4 style="color:var(--amber); font-family:var(--display); font-size:1.1rem; margin-bottom:0">Thế hệ 3</h4>
+        <p style="font-family:var(--mono); font-size:10px; color:var(--text3); margin-bottom:.5rem">1965–1980</p>
+        <span class="tag ta" style="margin-bottom:.5rem; display:inline-block">Vi mạch IC</span>
+        <p style="font-size:.8rem">Nhỏ hơn nhiều, ra đời khái niệm đa chương trình, HĐH thực sự.</p>
+        <p style="font-size:.75rem;color:var(--amber);margin-top:.5rem;font-style:italic;font-weight:600">IBM 360, DEC PDP</p>
+      </div>
+      
+      <div class="kcard" style="border-top: 3px solid var(--green); padding: 1.2rem;">
+        <h4 style="color:var(--green); font-family:var(--display); font-size:1.1rem; margin-bottom:0">Thế hệ 4</h4>
+        <p style="font-family:var(--mono); font-size:10px; color:var(--text3); margin-bottom:.5rem">1980–nay</p>
+        <span class="tag tg" style="margin-bottom:.5rem; display:inline-block">Vi xử lý (CPU)</span>
+        <p style="font-size:.8rem">Máy tính cá nhân bùng nổ, Windows, Internet, smartphone.</p>
+        <p style="font-size:.75rem;color:var(--green);margin-top:.5rem;font-style:italic;font-weight:600">IBM PC, Apple Mac</p>
+      </div>
+      
+      <div class="kcard" style="border-top: 3px solid var(--blue); padding: 1.2rem;">
+        <h4 style="color:var(--blue); font-family:var(--display); font-size:1.1rem; margin-bottom:0">Thế hệ 5</h4>
+        <p style="font-family:var(--mono); font-size:10px; color:var(--text3); margin-bottom:.5rem">2000–nay</p>
+        <span class="tag tb" style="margin-bottom:.5rem; display:inline-block">AI & Đám mây</span>
+        <p style="font-size:.8rem">Trí tuệ nhân tạo, học máy, ChatGPT, xe tự lái, metaverse.</p>
+        <p style="font-size:.75rem;color:var(--blue);margin-top:.5rem;font-style:italic;font-weight:600">GPU, TPU, Quantum</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ P2: VON NEUMANN ══════════ -->
+<div class="sep"></div>
+<section id="p2">
+<div class="wrap">
+  <div class="ch-head rv">
+    <div class="ch-num">02</div>
+    <div class="ch-eyebrow">Phần 2 · Kiến trúc</div>
+    <h2 class="ch-title">Kiến trúc<br><span class="at">Von Neumann</span></h2>
+    <p class="ch-desc">John von Neumann (1945) đề xuất lưu cả chương trình lẫn dữ liệu trong cùng RAM — ý tưởng này trở thành tiêu chuẩn vàng cho mọi máy tính đến tận hôm nay.</p>
+  </div>
+
+  <div class="video-block rv">
+    <div class="video-label">
+      <span class="video-dot"></span>
+      Video bài giảng · Kiến trúc Von Neumann
+    </div>
+    <div class="video-frame">
+      <video
+        id="vonNeumannVideo"
+        controls
+        preload="metadata"
+        poster=""
+        onerror="document.getElementById('videoError').style.display='flex'; this.style.display='none';"
+      >
+        <source src="Kien_truc_Von_Neumann.mp4" type="video/mp4">
+      </video>
+      <div id="videoError" class="video-error" style="display:none">
+        <div class="video-error-icon">▶</div>
+        <div>
+          <div class="video-error-title">Video chưa được tìm thấy</div>
+          <div class="video-error-sub">Hãy đặt file <code>Kiến_trúc_Von_Neumann.mp4</code> vào cùng thư mục với file HTML này</div>
+          <div class="video-error-path">📁 Thư mục: <code>Buổi 2\</code></div>
+        </div>
+      </div>
+    </div>
+    <div class="video-caption">
+      Xem video trước khi đọc lý thuyết bên dưới để có cái nhìn tổng quan về kiến trúc Von Neumann.
+    </div>
+  </div>
+
+  <div class="card rv" style="margin-top: 1rem;">
+    <div class="card-accent t"></div>
+    <h3 style="color: var(--teal);">1. Sơ đồ mô hình Von Neumann</h3>
+    <p>Thiết kế này cho phép máy tính xử lý linh hoạt nhờ việc lưu cả <strong>Lệnh</strong> và <strong>Dữ liệu</strong> trong RAM.</p>
+    
+    <div style="background: var(--s2); padding: 2rem 1rem; border-radius: 12px; margin-top: 1.2rem; display: flex; flex-direction: column; align-items: center; gap: 15px; border: 1px solid var(--s3);">
+      <div style="display: flex; gap: 15px; width: 100%; max-width: 620px; justify-content: space-between; align-items: center;">
+        <div style="background: var(--teal-d); border: 2px solid var(--teal); border-radius: 8px; padding: 12px; text-align: center; flex: 1;">
+          <div style="font-size: 1.4rem;">⌨️</div>
+          <div style="font-weight: bold; color: var(--teal); font-size: 0.85rem;">THIẾT BỊ VÀO</div>
+        </div>
+        <div style="color: var(--text3); font-size: 1.2rem;">➔</div>
+        <div style="background: var(--blue-d); border: 2px solid var(--blue); border-radius: 8px; padding: 15px; text-align: center; flex: 2; box-shadow: 0 4px 15px rgba(88,166,255,0.12);">
+          <div style="font-size: 1.4rem;">🧠</div>
+          <div style="font-weight: bold; color: var(--blue); font-size: 1rem; margin-bottom: 4px;">CPU (BỘ NÃO)</div>
+          <div style="font-size: 0.7rem; color: var(--text2);">ĐIỀU KHIỂN & TÍNH TOÁN</div>
+        </div>
+        <div style="color: var(--text3); font-size: 1.2rem;">➔</div>
+        <div style="background: var(--green-d); border: 2px solid var(--green); border-radius: 8px; padding: 12px; text-align: center; flex: 1;">
+          <div style="font-size: 1.4rem;">🖥️</div>
+          <div style="font-weight: bold; color: var(--green); font-size: 0.85rem;">THIẾT BỊ RA</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; margin: -5px 0;">
+        <div style="color: var(--text3); font-size: 1.4rem; font-weight: bold;">⇅</div>
+        <div style="font-family: var(--mono); font-size: 9px; color: var(--text3); letter-spacing: 1px;">HỆ THỐNG BUS</div>
+      </div>
+      <div style="background: var(--purple-d); border: 2px solid var(--purple); border-radius: 8px; padding: 15px; width: 100%; max-width: 620px; text-align: center;">
+        <div style="font-size: 1.4rem;">🗂️</div>
+        <div style="font-weight: bold; color: var(--purple); font-size: 1rem; margin-bottom: 4px;">RAM (BỘ NHỚ)</div>
+        <div style="font-size: 0.8rem; color: var(--text2);">Nơi lưu Chương trình & Dữ liệu</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card rv">
+    <div class="card-accent t"></div>
+    <h3>Trước Von Neumann — vấn đề là gì?</h3>
+    <p>Muốn thay đổi chương trình → phải đi <strong>cắm lại từng sợi dây vật lý</strong> trên máy tính, cực kỳ mất thời gian. Von Neumann giải quyết bằng cách <strong>lưu cả lệnh lẫn dữ liệu vào RAM</strong> — thay chương trình chỉ cần gõ lệnh mới.</p>
+  </div>
+ 
+<div class="content-section" style="margin-top: 30px; margin-bottom: 20px;">
+  <h3 style="color: var(--blue); margin-bottom: 10px;">Ba nguyên lý vận hành cốt lõi</h3>
+  <p style="margin-bottom: 20px; color: var(--fg-muted);">Để máy tính hoạt động theo cách mới này, nó cần tuân thủ 3 quy tắc:</p>
+
+  <div class="g3 rv">
+    <div class="kcard">
+      <div class="kcard-top">
+        <div class="kcard-icon ki-teal">①</div>
+        <div><h4>Chung không gian (RAM)</h4></div>
+      </div>
+      <p>Chương trình và dữ liệu cùng nằm trong bộ nhớ đọc-ghi. Thay phần mềm dễ dàng, không cần tháo phần cứng.</p>
+    </div>
+    
+    <div class="kcard">
+      <div class="kcard-top">
+        <div class="kcard-icon ki-blue">②</div>
+        <div><h4>Bộ nhớ có địa chỉ</h4></div>
+      </div>
+      <p>Giống như số nhà — mỗi ô nhớ có địa chỉ riêng để CPU tìm đúng chỗ cần đến.</p>
+    </div>
+    
+    <div class="kcard">
+      <div class="kcard-top">
+        <div class="kcard-icon ki-amber">③</div>
+        <div><h4>Lệnh thực hiện tuần tự</h4></div>
+      </div>
+      <p>CPU làm từng lệnh một theo thứ tự, như đọc sách từng trang — đơn giản, có thể dự đoán.</p>
+    </div>
+  </div>
+</div>
+  <div class="cpu-box rv">
+    <div class="cpu-box-title">CPU — Bộ xử lý trung tâm (Bộ não của máy tính)</div>
+    <div class="card rv" style="margin-top: 1.5rem; background: var(--s2); border: 1px solid var(--s3);">
+  <h4 style="text-align: center; color: var(--blue); margin-bottom: 2rem; font-family: var(--display);">SƠ ĐỒ CẤU TRÚC ĐƠN GIẢN CỦA CPU</h4>
+  
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 30px; position: relative; padding: 20px;">
+    
+    <div style="display: flex; gap: 20px; width: 100%; max-width: 600px;">
+      <div style="flex: 1; border: 2px solid var(--red); background: var(--red-d); padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 0 15px rgba(248,81,73,0.1);">
+        <div style="font-size: 2rem;">🎮</div>
+        <strong style="color: var(--red); display: block; margin-top: 10px;">CU (Control Unit)</strong>
+        <span style="font-size: 0.8rem; color: var(--text3);">Bộ điều khiển: Giải mã lệnh, điều phối phần cứng</span>
+      </div>
+
+      <div style="flex: 1; border: 2px solid var(--green); background: var(--green-d); padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 0 15px rgba(63,185,80,0.1);">
+        <div style="font-size: 2rem;">🧮</div>
+        <strong style="color: var(--green); display: block; margin-top: 10px;">ALU (Arithmetic Logic Unit)</strong>
+        <span style="font-size: 0.8rem; color: var(--text3);">Bộ tính toán: Xử lý số học (+, -, *, /) và Logic</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center;">
+      <div style="width: 2px; height: 30px; background: linear-gradient(to bottom, var(--blue), var(--amber));"></div>
+      <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 10px solid var(--amber);"></div>
+    </div>
+
+    <div style="width: 100%; max-width: 600px; border: 2px solid var(--amber); background: var(--amber-d); padding: 15px; border-radius: 12px; text-align: center;">
+      <strong style="color: var(--amber);">Registers (Thanh ghi) & Cache</strong>
+      <p style="font-size: 0.85rem; margin-top: 5px; color: var(--text2);">Nơi lưu trữ tạm thời các lệnh và dữ liệu đang được xử lý "ngay tức thì".</p>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; width: 100%; max-width: 500px; margin-top: 10px;">
+      <div style="text-align: center;">
+        <div style="font-size: 1.2rem;">📥</div>
+        <div style="font-size: 0.7rem; color: var(--text3);">Input Data</div>
+      </div>
+      <div style="text-align: center; flex: 1; padding: 0 20px;">
+        <div style="height: 1px; background: var(--s4); margin-top: 15px; position: relative;">
+          <div style="position: absolute; top: -10px; left: 45%; background: var(--s2); padding: 0 10px; font-size: 0.7rem; color: var(--blue);">SYSTEM BUS</div>
+        </div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 1.2rem;">📤</div>
+        <div style="font-size: 0.7rem; color: var(--text3);">Output Data</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+    <div class="cpu-inner">
+      <div class="cpu-part alu">
+        <h4>ALU — Đơn vị số học & logic</h4>
+        <p>Thực hiện tất cả phép tính: cộng, trừ, nhân, chia và phép logic: AND, OR, NOT, so sánh.</p>
+        <p class="example">→ Khi tính 500.000 + 30.000 trong Excel → ALU làm việc</p>
+      </div>
+      <div class="cpu-part cu">
+        <h4>CU — Đơn vị điều khiển</h4>
+        <p>Đọc lệnh từ RAM, giải mã và ra lệnh cho các bộ phận khác làm gì. Như "nhạc trưởng" điều phối dàn nhạc.</p>
+        <p class="example">→ CU ra lệnh "đọc từ ổ cứng" → "tính toán" → "hiển thị"</p>
+      </div>
+      <div class="cpu-part reg">
+        <h4>Thanh ghi (Register)</h4>
+        <p>Bộ nhớ siêu nhỏ nhưng siêu nhanh nằm ngay trong CPU. Lưu tạm dữ liệu đang xử lý tức thì.</p>
+        <p class="example">→ Tính 2+3: lưu 2 vào Reg A, 3 vào Reg B, kết quả 5 vào Reg C</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cycle rv">
+    <span class="cycle-label">VÒNG LẶP CPU:</span>
+    <span class="cycle-step cs1">FETCH — Đọc lệnh</span>
+    <span class="cycle-arr">→</span>
+    <span class="cycle-step cs2">DECODE — Giải mã</span>
+    <span class="cycle-arr">→</span>
+    <span class="cycle-step cs3">EXECUTE — Thực thi</span>
+    <span class="cycle-arr">→</span>
+    <span class="cycle-step cs4">STORE — Lưu kết quả</span>
+    <span class="cycle-arr">↩ lặp lại hàng tỷ lần/giây</span>
+  </div>
+  <div class="card rv" style="margin-top: 1.5rem;">
+    <div class="card-accent b"></div>
+    <h3 style="color: var(--blue);">2. Mô phỏng thực tế: "Tính tiền 2 ly trà sữa"</h3>
+    <p>Hãy xem cách CPU và RAM phối hợp để tính hóa đơn <strong>30k + 20k</strong>. Đây là cách máy tính xử lý dữ liệu trong thực tế!</p>
+
+    <div style="background: var(--s1); border: 1px solid var(--s3); border-radius: 12px; padding: 1.5rem; margin-top: 1rem; overflow: hidden; position: relative;">
+      
+      <div id="sim2-packet" style="position: absolute; top: 0; left: 0; padding: 4px 10px; background: var(--purple); color: #fff; font-family: var(--mono); font-size: 11px; font-weight: bold; border-radius: 4px; opacity: 0; z-index: 10; transition: all 0.7s ease; box-shadow: 0 0 10px rgba(188,140,255,0.5); pointer-events: none;">
+        Dữ liệu
+      </div>
+
+      <div style="display: grid; grid-template-columns: 220px 1fr 300px; gap: 15px; align-items: center; position: relative; z-index: 1;">
+        
+        <div id="sim2-ram" style="border: 2px solid var(--purple); border-radius: 10px; background: var(--s2); overflow: hidden; transition: all 0.3s;">
+          <div style="background: var(--purple-d); color: var(--purple); font-weight: 700; text-align: center; padding: 10px; font-size: 1.1rem; border-bottom: 1px solid var(--purple-b);">
+            🗂️ RAM (BỘ NHỚ)
+          </div>
+          <div style="padding: 10px; font-family: var(--mono); font-size: 12px; display: flex; flex-direction: column; gap: 5px;">
+            <div id="r-cmd" style="display: flex; justify-content: space-between; padding: 6px; background: var(--s1); border-radius: 4px; border: 1px solid transparent;">
+              <span style="color:var(--text3)">[Lệnh]</span> <strong style="color:var(--text)">TÍNH TIỀN</strong>
+            </div>
+            <div id="r-dat1" style="display: flex; justify-content: space-between; padding: 6px; background: var(--s1); border-radius: 4px; border: 1px solid transparent;">
+              <span style="color:var(--text3)">[Data 1]</span> <strong style="color:var(--teal)">Ly 1: 30k</strong>
+            </div>
+            <div id="r-dat2" style="display: flex; justify-content: space-between; padding: 6px; background: var(--s1); border-radius: 4px; border: 1px solid transparent;">
+              <span style="color:var(--text3)">[Data 2]</span> <strong style="color:var(--teal)">Ly 2: 20k</strong>
+            </div>
+            <div id="r-res" style="display: flex; justify-content: space-between; padding: 6px; background: var(--s1); border-radius: 4px; border: 1px solid transparent;">
+              <span style="color:var(--text3)">[Kết quả]</span> <strong id="r-res-val" style="color:var(--text3)">Trống</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center;">
+          <div style="font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 2px;">HỆ THỐNG BUS</div>
+          <div style="width: 100%; height: 4px; background: var(--s3); border-radius: 2px; position: relative; margin-top: 5px;">
+            <div id="bus-light" style="position: absolute; top:0; left:0; height:100%; width:0%; background: var(--blue); transition: width 0.3s;"></div>
+          </div>
+        </div>
+
+        <div id="sim2-cpu" style="border: 2px solid var(--blue); border-radius: 10px; background: var(--s2); padding: 12px; transition: all 0.3s;">
+          <div style="color: var(--blue); font-weight: 700; text-align: center; margin-bottom: 12px; font-size: 1.1rem;">
+            🧠 CPU (BỘ XỬ LÝ)
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div id="c-cu" style="border: 1px solid var(--s4); border-radius: 6px; padding: 8px; background: var(--s1);">
+              <div style="font-size: 10px; font-weight: bold; color: var(--text2);">ĐƠN VỊ ĐIỀU KHIỂN (CU)</div>
+              <div id="cu-txt" style="font-size: 0.85rem; color: var(--text3); margin-top: 2px;">Chờ đọc lệnh...</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <div id="c-alu" style="flex: 1.5; border: 1px solid var(--s4); border-radius: 6px; padding: 8px; background: var(--s1); text-align: center;">
+                <div style="font-size: 10px; font-weight: bold; color: var(--text2);">BỘ TÍNH (ALU)</div>
+                <div id="alu-txt" style="font-family: var(--mono); font-size: 1.2rem; color: var(--text3); margin-top: 5px;">-</div>
+              </div>
+              <div id="c-reg" style="flex: 1; border: 1px solid var(--s4); border-radius: 6px; padding: 8px; background: var(--s1);">
+                <div style="font-size: 10px; font-weight: bold; color: var(--text2);">THANH GHI</div>
+                <div id="reg-txt" style="font-size: 1.1rem; font-weight: bold; color: var(--text3); margin-top: 5px; text-align: center;">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem; text-align: center;">
+        <div id="sim2-desc" style="font-size: 0.95rem; color: var(--text); background: var(--blue-d); padding: 12px 20px; border-radius: 8px; border: 1px solid var(--blue-b); margin-bottom: 1rem; min-height: 55px; text-align: left; display: flex; align-items: center;">
+          Nhấn "Chạy bước tiếp theo" để bắt đầu quy trình tính hóa đơn trà sữa.
+        </div>
+        <button id="btn-sim2" onclick="runSim2()" class="qnext" style="padding: 10px 24px; font-size: 0.9rem; background: var(--blue); color: #fff; border: none; border-radius: 6px; cursor: pointer;">Chạy bước tiếp theo ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  let step2 = 0;
+  function runSim2() {
+    step2++;
+    const els = {
+      ram: document.getElementById('sim2-ram'), cpu: document.getElementById('sim2-cpu'),
+      pack: document.getElementById('sim2-packet'), bus: document.getElementById('bus-light'),
+      desc: document.getElementById('sim2-desc'), btn: document.getElementById('btn-sim2'),
+      rCmd: document.getElementById('r-cmd'), rDat1: document.getElementById('r-dat1'), rDat2: document.getElementById('r-dat2'), rRes: document.getElementById('r-res'), rResVal: document.getElementById('r-res-val'),
+      cu: document.getElementById('c-cu'), cuTxt: document.getElementById('cu-txt'),
+      alu: document.getElementById('c-alu'), aluTxt: document.getElementById('alu-txt'),
+      reg: document.getElementById('c-reg'), regTxt: document.getElementById('reg-txt')
+    };
+
+    const getPos = (el) => { const r = el.getBoundingClientRect(); const p = els.pack.parentElement.getBoundingClientRect(); return { x: r.left - p.left + 20, y: r.top - p.top + 5 }; };
+
+    if(step2 === 1) {
+      els.desc.innerHTML = "<strong>1. FETCH (Lấy lệnh):</strong> CPU đọc lệnh <code>TÍNH TIỀN</code> từ RAM mang về đơn vị điều khiển.";
+      els.rCmd.style.background = "var(--purple-d)";
+      els.pack.innerText = "Lệnh: TÍNH"; els.pack.style.background = "var(--purple)";
+      els.pack.style.left = getPos(els.rCmd).x + "px"; els.pack.style.top = getPos(els.rCmd).y + "px"; els.pack.style.opacity = 1;
+      els.bus.style.width = "100%"; els.bus.style.background = "var(--purple)";
+      setTimeout(() => { els.pack.style.left = getPos(els.cu).x + "px"; els.pack.style.top = getPos(els.cu).y + "px"; }, 100);
+    } else if(step2 === 2) {
+      els.desc.innerHTML = "<strong>2. DECODE (Giải mã):</strong> CU hiểu rằng cần lấy số tiền 30k và 20k để cộng lại.";
+      els.rCmd.style.background = "var(--s1)"; els.pack.style.opacity = 0; els.bus.style.width = "0%";
+      els.cu.style.background = "var(--amber-d)"; els.cuTxt.innerText = "Lệnh: CỘNG (30 + 20)"; els.cuTxt.style.color = "var(--text)";
+    } else if(step2 === 3) {
+      els.desc.innerHTML = "<strong>3. EXECUTE (Tính toán):</strong> ALU thực hiện phép tính 30 + 20 = 50. Kết quả tạm thời được giữ ở Thanh ghi.";
+      els.cu.style.background = "var(--s1)";
+      els.alu.style.background = "var(--red-d)"; els.aluTxt.innerText = "30 + 20 = 50"; els.aluTxt.style.color = "var(--text)";
+      setTimeout(() => {
+        els.reg.style.background = "var(--teal-d)"; els.regTxt.innerText = "50"; els.regTxt.style.color = "var(--teal)";
+      }, 400);
+    } else if(step2 === 4) {
+      els.desc.innerHTML = "<strong>4. STORE (Lưu trữ):</strong> Đem con số <code>50k</code> cất ngược về ô Kết quả trong RAM. Hoàn tất chu kỳ!";
+      els.alu.style.background = "var(--s1)"; els.pack.innerText = "50"; els.pack.style.background = "var(--green)";
+      els.pack.style.left = getPos(els.reg).x + "px"; els.pack.style.top = getPos(els.reg).y + "px"; els.pack.style.opacity = 1;
+      els.bus.style.width = "100%"; els.bus.style.background = "var(--green)";
+      setTimeout(() => { els.pack.style.left = getPos(els.rRes).x + "px"; els.pack.style.top = getPos(els.rRes).y + "px"; }, 100);
+      setTimeout(() => {
+        els.pack.style.opacity = 0; els.bus.style.width = "0%";
+        els.rRes.style.background = "var(--green-d)"; els.rResVal.innerText = "Tổng: 50k"; els.rResVal.style.color = "var(--green)";
+        els.btn.innerText = "↺ Làm lại";
+      }, 800);
+    } else {
+      step2 = 0; resetSim2(els);
+    }
+  }
+
+  function resetSim2(els) {
+    els.desc.innerHTML = "Nhấn 'Chạy bước tiếp theo' để bắt đầu quy trình tính hóa đơn trà sữa.";
+    els.rRes.style.background = "var(--s1)"; els.rResVal.innerText = "Trống"; els.rResVal.style.color = "var(--text3)";
+    els.cuTxt.innerText = "Chờ đọc lệnh..."; els.aluTxt.innerText = "-"; els.regTxt.innerText = "-";
+    els.reg.style.background = "var(--s1)"; els.btn.innerText = "Chạy bước tiếp theo ➔";
+  }
+  </script>
+
+  <!-- <div class="g2 rv" style="margin-top:1rem">
+    <div class="card">
+      <div class="card-accent p"></div>
+      <h3>RAM vs HDD/SSD</h3>
+      <div class="tbl-wrap">
+      <table>
+        <thead><tr><th></th><th>RAM (Bộ nhớ chính)</th><th>HDD/SSD (Bộ nhớ ngoài)</th></tr></thead>
+        <tbody>
+          <tr><td>Tốc độ</td><td class="good">Cực nhanh (nano giây)</td><td class="warn">Chậm hơn (mili giây)</td></tr>
+          <tr><td>Mất điện</td><td class="bad">Mất dữ liệu hoàn toàn</td><td class="good">Giữ nguyên dữ liệu</td></tr>
+          <tr><td>Dung lượng</td><td class="warn">Nhỏ (4–64 GB)</td><td class="good">Lớn (256 GB – vài TB)</td></tr>
+          <tr><td>Dùng để</td><td>Chạy chương trình đang mở</td><td>Lưu file, ảnh, video lâu dài</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    
+  </div> -->
+  <div class="content-section" style="margin-top: 40px;">
+  <h3 style="color: var(--red); margin-bottom: 15px;">⚡ Vấn đề phát sinh: Sự chênh lệch tốc độ</h3>
+  <p style="margin-bottom: 15px;">
+    Trong kiến trúc Von Neumann, CPU và RAM tách biệt nhau. Vấn đề nằm ở chỗ: 
+    <strong>Tốc độ CPU phát triển quá nhanh</strong> (hàng tỷ phép tính/giây), trong khi 
+    <strong>tốc độ RAM không theo kịp</strong>. Điều này tạo ra một "khoảng cách" về hiệu năng.
+  </p>
+
+  <div class="highlight-box no" style="margin-bottom: 25px;">
+    <strong style="font-size: 1.1em;">🔴 Ví dụ thực tế: Bếp trưởng & Phục vụ</strong>
+    <p style="margin-top: 10px;">
+      Hãy tưởng tượng <strong>CPU là Bếp trưởng</strong> cực giỏi, nấu xong 1 món chỉ mất <strong>1 giây</strong>. 
+      Nhưng <strong>RAM là kho nguyên liệu</strong> cách xa nhà bếp, nhân viên chạy bàn (Bus) phải mất <strong>10 giây</strong> mới mang được đồ về.
+    </p>
+    <p style="margin-top: 10px; color: var(--red); font-weight: 600; border-top: 1px solid var(--red); pt10">
+      ➔ Hậu quả: Bếp trưởng nấu xong phải đứng "đợi" 9 giây. Máy tính dù có CPU mạnh đến đâu cũng bị chậm lại do phải chờ RAM. Đây chính là "Nút thắt cổ chai Von Neumann".
+    </p>
+  </div>
+
+  
+
+  <h3 style="color: var(--green); margin-bottom: 15px;">🛡️ Giải pháp: Sự hình thành của bộ nhớ Cache</h3>
+  <p style="margin-bottom: 20px;">
+    Để Bếp trưởng không phải chờ đợi, người ta không thể dời cái "kho" (RAM) lại gần vì nó quá lớn. 
+    Thay vào đó, họ xây dựng một <strong>Tủ lạnh mini (Cache)</strong> nằm ngay sát CPU.
+  </p>
+
+  <div class="g3 rv">
+    <div class="kcard" style="border-left: 4px solid var(--teal);">
+      <div class="kcard-top">
+        <div class="kcard-icon ki-teal">1</div>
+        <div><h4>Tốc độ siêu việt</h4></div>
+      </div>
+      <p>Cache được làm bằng Static RAM (SRAM) - loại linh kiện đắt đỏ, chạy nhanh gần bằng CPU để cung cấp dữ liệu tức thời.</p>
+    </div>
+    
+    <div class="kcard" style="border-left: 4px solid var(--blue);">
+      <div class="kcard-top">
+        <div class="kcard-icon ki-blue">2</div>
+        <div><h4>Dự đoán thông minh</h4></div>
+      </div>
+      <p>Dựa trên <i>nguyên lý cục bộ</i>: Cache tự động chép sẵn những nguyên liệu (dữ liệu) lân cận từ RAM vào tủ lạnh vì đoán Bếp trưởng sẽ cần ngay sau đó.</p>
+    </div>
+    
+    <div class="kcard" style="border-left: 4px solid var(--amber);">
+      <div class="kcard-top">
+        <div class="kcard-icon ki-amber">3</div>
+        <div><h4>Phân cấp L1, L2, L3</h4></div>
+      </div>
+      <p>L1 là "túi áo" bếp trưởng (nhỏ, cực nhanh). L2 là "bàn bếp" (vừa). L3 là "tủ lạnh mini" (lớn hơn chút) dùng chung cho cả nhà bếp.</p>
+    </div>
+  </div>
+</div>
+  <div class="card rv" style="margin-top: 1rem;">
+    <div class="card-accent" style="width: 100%; background: linear-gradient(90deg, var(--red), var(--amber), var(--blue), var(--purple));"></div>
+    <h3 style="color: var(--text);">Mô phỏng: Cách Cache giải cứu CPU</h3>
+    <p>Nhấn nút để xem CPU đi tìm dữ liệu. Hãy để ý <strong>thời gian chờ (độ trễ)</strong> khi lấy được đồ ở ngay L1 so với khi phải chạy ra tận RAM!</p>
+
+    <div style="background: var(--s1); border: 1px solid var(--s3); border-radius: 12px; padding: 2rem 1.5rem; margin-top: 1rem; position: relative; overflow: hidden;">
+      
+      <div id="c-packet" style="position: absolute; width: 14px; height: 14px; background: #fff; border-radius: 50%; box-shadow: 0 0 10px #fff; opacity: 0; z-index: 10; transition: all 0.3s linear; pointer-events: none;"></div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1;">
+        
+        <div id="m-cpu" style="border: 2px solid var(--blue); background: var(--blue-d); padding: 15px; border-radius: 8px; text-align: center; width: 80px; box-shadow: 0 0 15px var(--blue-d);">
+          <div style="font-size: 1.5rem;">🧠</div>
+          <div style="font-weight: bold; color: var(--blue); font-size: 0.8rem; margin-top: 5px;">CPU</div>
+        </div>
+
+        <div style="flex: 1; height: 3px; background: var(--s3); position: relative; margin: 0 5px; border-radius: 2px;"></div>
+
+        <div id="m-l1" style="border: 2px solid var(--red); background: var(--s2); padding: 10px; border-radius: 8px; text-align: center; width: 60px; transition: 0.3s;">
+          <div style="font-weight: bold; color: var(--red); font-size: 0.9rem;">L1</div>
+        </div>
+
+        <div style="flex: 1; height: 3px; background: var(--s3); margin: 0 5px; border-radius: 2px;"></div>
+
+        <div id="m-l2" style="border: 2px solid var(--amber); background: var(--s2); padding: 15px; border-radius: 8px; text-align: center; width: 70px; transition: 0.3s;">
+          <div style="font-weight: bold; color: var(--amber); font-size: 0.9rem;">L2</div>
+        </div>
+
+        <div style="flex: 1; height: 3px; background: var(--s3); margin: 0 5px; border-radius: 2px;"></div>
+
+        <div id="m-l3" style="border: 2px solid var(--teal); background: var(--s2); padding: 25px 10px; border-radius: 8px; text-align: center; width: 80px; transition: 0.3s;">
+          <div style="font-weight: bold; color: var(--teal); font-size: 0.9rem;">L3</div>
+        </div>
+
+        <div style="flex: 1.5; height: 3px; background: var(--s3); margin: 0 5px; border-radius: 2px;"></div>
+
+        <div id="m-ram" style="border: 2px dashed var(--purple); background: var(--s2); padding: 40px 10px; border-radius: 8px; text-align: center; width: 100px; transition: 0.3s;">
+          <div style="font-weight: bold; color: var(--purple); font-size: 1rem;">RAM</div>
+        </div>
+
+      </div>
+
+      <div style="margin-top: 2.5rem; text-align: center;">
+        <div id="c-log" style="font-family: var(--mono); font-size: 0.9rem; color: var(--text); background: var(--s2); padding: 12px 20px; border-radius: 8px; border: 1px solid var(--s3); margin-bottom: 1.5rem; min-height: 48px; display: flex; align-items: center; justify-content: center;">
+          Sẵn sàng. Nhấn "Yêu cầu dữ liệu" để CPU bắt đầu tìm kiếm.
+        </div>
+        <button id="btn-cache" onclick="runCacheSim()" class="qnext" style="padding: 12px 24px; font-size: 0.9rem; background: var(--blue); color: #fff; border: none; border-radius: 6px; cursor: pointer; transition: 0.2s;">🔍 Yêu cầu dữ liệu (Ngẫu nhiên) ➔</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let isRunningCache = false;
+    function runCacheSim() {
+      if(isRunningCache) return;
+      isRunningCache = true;
+      
+      const els = {
+        cpu: document.getElementById('m-cpu'), l1: document.getElementById('m-l1'),
+        l2: document.getElementById('m-l2'), l3: document.getElementById('m-l3'),
+        ram: document.getElementById('m-ram'), pack: document.getElementById('c-packet'),
+        log: document.getElementById('c-log'), btn: document.getElementById('btn-cache')
+      };
+      
+      els.btn.style.opacity = '0.5'; els.btn.style.cursor = 'not-allowed';
+      els.log.innerHTML = "CPU đang tìm dữ liệu..."; els.log.style.borderColor = "var(--s3)";
+      
+      // Khôi phục màu nền
+      [els.l1, els.l2, els.l3, els.ram].forEach(el => el.style.background = 'var(--s2)');
+      
+      const getPos = (el) => {
+        const r = el.getBoundingClientRect(); const p = els.pack.parentElement.getBoundingClientRect();
+        return { x: r.left - p.left + (r.width/2) - 7, y: r.top - p.top + (r.height/2) - 7 };
+      };
+      
+      // Thuật toán xác suất (Tỉ lệ thực tế Hit rate L1 thường > 60%)
+      const rand = Math.random();
+      let target = 'l1', color = 'var(--red)', time = 150, msg = '';
+      if(rand > 0.55 && rand <= 0.75) { target = 'l2'; color = 'var(--amber)'; time = 500; msg = '<span style="color:var(--text3)">Trượt L1 ➔ </span>'; }
+      else if(rand > 0.75 && rand <= 0.90) { target = 'l3'; color = 'var(--teal)'; time = 1000; msg = '<span style="color:var(--text3)">Trượt L1 ➔ Trượt L2 ➔ </span>'; }
+      else if(rand > 0.90) { target = 'ram'; color = 'var(--purple)'; time = 2500; msg = '<span style="color:var(--text3)">Trượt toàn bộ Cache ➔ </span>'; }
+
+      // Đưa hạt sáng về CPU
+      els.pack.style.transition = 'none';
+      els.pack.style.left = getPos(els.cpu).x + 'px';
+      els.pack.style.top = getPos(els.cpu).y + 'px';
+      els.pack.style.background = '#fff';
+      els.pack.style.boxShadow = '0 0 15px #fff';
+      
+      // Bắt đầu chạy
+      setTimeout(() => {
+        els.pack.style.opacity = 1;
+        els.pack.style.transition = `all ${time}ms ease-out`;
+        els.pack.style.left = getPos(els[target]).x + 'px';
+        els.pack.style.top = getPos(els[target]).y + 'px';
+        
+        setTimeout(() => {
+          // Khi chạm đích (Hit)
+          const bgCol = target === 'ram' ? 'var(--purple-d)' : target === 'l3' ? 'var(--teal-d)' : target === 'l2' ? 'var(--amber-d)' : 'var(--red-d)';
+          els[target].style.background = bgCol;
+          
+          els.pack.style.background = color;
+          els.pack.style.boxShadow = `0 0 15px ${color}`;
+          
+          let hitMsg = target === 'ram' ? `<strong style="color:var(--purple)">Phải lấy từ RAM (RẤT CHẬM!)</strong>` : `<strong style="color:${color}">Tìm thấy tại ${target.toUpperCase()} (Nhanh)</strong>`;
+          els.log.innerHTML = msg + hitMsg;
+          els.log.style.borderColor = color;
+          
+          // Chạy ngược về CPU mang theo dữ liệu
+          els.pack.style.transition = `all ${time}ms ease-in`;
+          els.pack.style.left = getPos(els.cpu).x + 'px';
+          els.pack.style.top = getPos(els.cpu).y + 'px';
+          
+          setTimeout(() => {
+            els.pack.style.opacity = 0;
+            isRunningCache = false;
+            els.btn.style.opacity = '1'; els.btn.style.cursor = 'pointer';
+          }, time);
+          
+        }, time);
+      }, 50);
+    }
+  </script>
+   <div class="card rv" style="margin-top: 2rem;">
+    <div class="card-accent p"></div>
+    <h3 style="color: var(--purple);">2. Tại sao cần RAM và HDD/SSD?</h3>
+    <p style="margin-bottom: 1.2rem;">Trong thực tế, "Bộ nhớ" của Von Neumann được chia làm 2 loại để cân bằng giữa Tốc độ và Lưu trữ.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Đặc điểm</th><th>RAM (Bộ nhớ chính)</th><th>HDD/SSD (Bộ nhớ ngoài)</th></tr></thead>
+        <tbody>
+          <tr><td>Tốc độ</td><td class="good">Cực nhanh (nano giây)</td><td class="warn">Chậm hơn (mili giây)</td></tr>
+          <tr><td>Mất điện</td><td class="bad">Mất dữ liệu hoàn toàn</td><td class="good">Giữ nguyên dữ liệu</td></tr>
+          <tr><td>Dung lượng</td><td class="warn">Nhỏ (4–64 GB)</td><td class="good">Lớn (256 GB – hàng TB)</td></tr>
+          <tr><td>Ẩn dụ</td><td><strong>Mặt bàn học:</strong> Đồ đang dùng</td><td><strong>Tủ sách/Kho:</strong> Lưu lâu dài</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="highlight-box no" style="margin-top: 1rem; border-left-color: var(--purple);">
+        💡 <b>Tại sao phải dùng cả hai?</b> Nếu chỉ có RAM, tắt máy là mất hết ảnh/video. Nếu chỉ có HDD/SSD, máy sẽ chạy cực chậm vì CPU phải ngồi đợi ổ cứng "lết" dữ liệu.
+    </div>
+  </div>
+  <div class="card rv">
+    <div class="card-accent g"></div>
+    <h3>Hệ thống Vào/Ra — I/O (Thiết bị ngoại vi)</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Thiết bị nhập (Input)</th><th>Thiết bị xuất (Output)</th><th>Vừa nhập vừa xuất</th></tr></thead>
+      <tbody>
+        <tr><td>Bàn phím, chuột</td><td>Màn hình, loa</td><td>Màn hình cảm ứng</td></tr>
+        <tr><td>Camera, micro</td><td>Máy in, máy chiếu</td><td>Ổ cứng ngoài</td></tr>
+        <tr><td>Máy quét (Scanner)</td><td>Đèn báo, còi</td><td>Modem / Router WiFi</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+
+
+</div>
+</section>
+
+<!-- ══════════ P3: CPU & RAM CHI TIẾT ══════════ -->
+<div class="sep"></div>
+<section id="p3">
+<div class="wrap">
+  <div class="ch-head rv">
+    <div class="ch-num">03</div>
+    <div class="ch-eyebrow">Phần 3 · Chi tiết kỹ thuật</div>
+    <h2 class="ch-title"><span class="ac">CPU</span> &amp; <span class="ap">RAM</span><br>Các thông số cần biết</h2>
+    <p class="ch-desc">Hiểu các con số trên hộp máy tính — để không bị "hoa mắt" khi đọc quảng cáo và biết thứ nào thật sự quan trọng.</p>
+  </div>
+
+  <!-- CPU detail -->
+  <div class="card rv">
+    <div class="card-accent"></div>
+    <h3>① Xung nhịp (Clock Speed) — đơn vị GHz</h3>
+    <p>Tốc độ CPU thực hiện lệnh mỗi giây. <strong>1 GHz = 1 tỷ chu kỳ/giây.</strong></p>
+    <div class="g3" style="margin-top:.75rem">
+      <div class="kcard"><span class="big">2.5 GHz</span><h4>Tốc độ cơ bản</h4><p>Khi máy làm việc nhẹ, tiết kiệm điện</p></div>
+      <div class="kcard"><span class="big" style="color:var(--amber)">4.6 GHz</span><h4>Turbo Boost</h4><p>Khi cần tải nặng, CPU tự tăng tốc</p></div>
+      <div class="kcard"><span class="big" style="color:var(--teal)">i5-13400</span><h4>Ví dụ thực tế</h4><p>2.5 GHz cơ bản → 4.6 GHz Turbo</p></div>
+    </div>
+  </div>
+
+  <div class="card rv">
+    <div class="card-accent a"></div>
+    <h3>② Số nhân (Cores) và Số luồng (Threads)</h3>
+    <p><strong>Nhân (Core)</strong>: Mỗi nhân là một "bộ xử lý nhỏ" độc lập — CPU 8 nhân = xử lý 8 việc cùng lúc.<br><strong>Luồng (Thread)</strong>: Mỗi nhân giả lập được 2 luồng → 8 nhân = 16 luồng.</p>
+    <div class="tbl-wrap" style="margin-top:.75rem">
+    <table>
+      <thead><tr><th>Số nhân</th><th>Phù hợp với</th><th>Ví dụ CPU</th></tr></thead>
+      <tbody>
+        <tr><td>4 nhân</td><td>Học tập, văn phòng, lướt web</td><td class="ok">Core i3, Ryzen 3</td></tr>
+        <tr><td>6–8 nhân</td><td>Đồ họa, làm video, gaming</td><td class="ok">Core i5/i7, Ryzen 5</td></tr>
+        <tr><td>12+ nhân</td><td>Render 3D, lập trình nặng, AI</td><td class="warn">Core i9, Ryzen 9</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card rv">
+    <div class="card-accent t"></div>
+    <h3>③ Bộ nhớ Cache L1 / L2 / L3</h3>
+    <p>Cache là bộ nhớ siêu nhanh nằm trong CPU, giúp CPU không phải chờ RAM quá lâu.</p>
+    <div class="g3" style="margin-top:.75rem">
+      <div class="kcard"><span class="big" style="color:var(--red)">L1</span><h4>256 KB – 1 MB</h4><p>Nhanh nhất. Chứa dữ liệu dùng ngay tức khắc.</p></div>
+      <div class="kcard"><span class="big" style="color:var(--amber)">L2</span><h4>4 – 16 MB</h4><p>Đệm giữa L1 và L3. Hơi chậm hơn một chút.</p></div>
+      <div class="kcard"><span class="big" style="color:var(--blue)">L3</span><h4>8 – 64 MB</h4><p>Chia sẻ giữa các nhân. Đệm trước khi xuống RAM.</p></div>
+    </div>
+  </div>
+
+  <div class="card rv">
+    <div class="card-accent p"></div>
+    <h3>④ Hãng CPU phổ biến</h3>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-title">Intel</div>
+        <div class="comp-item">Core i3 <span>Văn phòng, học tập</span></div>
+        <div class="comp-item">Core i5 <span>Phổ biến nhất, gaming</span></div>
+        <div class="comp-item">Core i7 <span>Chuyên nghiệp</span></div>
+        <div class="comp-item">Core i9 <span>Hiệu năng tối đa</span></div>
+      </div>
+      <div class="comp-card featured">
+        <div class="comp-title">AMD Ryzen</div>
+        <div class="comp-item">Ryzen 3 <span>Tương đương i3</span></div>
+        <div class="comp-item">Ryzen 5 <span>Gaming, đa nhiệm tốt</span></div>
+        <div class="comp-item">Ryzen 7 <span>Hiệu năng cao</span></div>
+        <div class="comp-item">Ryzen 9 <span>Render, AI</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RAM detail -->
+  <div class="card rv">
+    <div class="card-accent p"></div>
+    <h3>RAM — Thông số cần nắm</h3>
+    <div class="g2" style="margin-top:.5rem">
+      <div>
+        <p style="font-weight:600;color:var(--text);margin-bottom:.5rem">① Dung lượng (GB)</p>
+        <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>RAM</th><th>Phù hợp</th></tr></thead>
+          <tbody>
+            <tr><td>4 GB</td><td>Máy cũ, chỉ lướt web nhẹ</td></tr>
+            <tr><td>8 GB</td><td class="ok">Học tập, văn phòng, gaming nhẹ</td></tr>
+            <tr><td>16 GB</td><td class="good">Gaming, đồ họa, lập trình</td></tr>
+            <tr><td>32 GB+</td><td class="warn">Render video, AI, máy chủ</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div>
+        <p style="font-weight:600;color:var(--text);margin-bottom:.5rem">② Thế hệ DDR (Double Data Rate)</p>
+        <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Thế hệ</th><th>Tốc độ</th><th>Ghi chú</th></tr></thead>
+          <tbody>
+            <tr><td>DDR3</td><td class="bad">1333–2133 MHz</td><td>Máy cũ 2008–2016</td></tr>
+            <tr><td>DDR4</td><td class="ok">2133–4800 MHz</td><td>Phổ biến nhất hiện tại</td></tr>
+            <tr><td>DDR5</td><td class="good">4800–8400+ MHz</td><td>Thế hệ mới 2022+</td></tr>
+            <tr><td>LPDDR5</td><td class="good">5500+ MHz</td><td>Laptop, điện thoại</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+    <div class="alert a-danger" style="margin-top:.75rem;margin-bottom:0">
+      <span class="alert-ico">⚠️</span>
+      <div><h4>Lưu ý quan trọng</h4><p>DDR3 và DDR4 <strong>KHÔNG cắm lẫn được</strong> vào nhau dù trông giống nhau! Khác chuẩn chân cắm, cắm nhầm có thể hỏng máy.</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ P4: ĐỌC THÔNG SỐ ══════════ -->
+<div class="sep"></div>
+<section id="p4">
+<div class="wrap">
+  <div class="ch-head rv">
+    <div class="ch-num">04</div>
+    <div class="ch-eyebrow">Phần 4 · Ứng dụng thực tế</div>
+    <h2 class="ch-title">Đọc thông số<br><span class="ag">khi mua máy</span></h2>
+    <p class="ch-desc">Biết đọc cấu hình để không bị "hớ" khi chọn mua, và biết nâng cấp đúng chỗ khi máy chậm.</p>
+  </div>
+
+  <!-- Laptop showcase -->
+  <div class="spec-showcase rv">
+    <div class="spec-model">Dell Inspiron 15 3000</div>
+    <div class="spec-sub">~12.000.000đ · Ví dụ phân tích thông số thực tế</div>
+    <div class="spec-grid">
+      <div class="spec-row">
+        <div class="spec-label">CPU</div>
+        <div>
+          <div class="spec-val">Core i5-1235U, 10 nhân, 4.4 GHz Turbo</div>
+          <div class="spec-note">Thế hệ 12, dòng "U" = tiết kiệm điện</div>
+          <span class="spec-badge sb-green">✅ Đủ học tập, văn phòng</span>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">RAM</div>
+        <div>
+          <div class="spec-val">8 GB DDR4 3200 MHz</div>
+          <div class="spec-note">Vừa đủ cơ bản. Nên nâng 16 GB nếu mở nhiều tab</div>
+          <span class="spec-badge sb-warn">⚠️ Nên nâng cấp nếu cần</span>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">SSD</div>
+        <div>
+          <div class="spec-val">512 GB NVMe SSD</div>
+          <div class="spec-note">Boot Windows chỉ mất 10–15 giây</div>
+          <span class="spec-badge sb-green">✅ Tốt, đủ dùng</span>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">Màn hình</div>
+        <div>
+          <div class="spec-val">15.6" Full HD IPS (1920×1080)</div>
+          <div class="spec-note">Màu đẹp, góc nhìn rộng</div>
+          <span class="spec-badge sb-green">✅ Tốt cho học tập</span>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">GPU</div>
+        <div>
+          <div class="spec-val">Intel Iris Xe Graphics</div>
+          <div class="spec-note">Card tích hợp onboard</div>
+          <span class="spec-badge sb-warn">⚠️ Không chơi game 3D nặng</span>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">Pin</div>
+        <div>
+          <div class="spec-val">41 Whr — ~6 giờ sử dụng</div>
+          <div class="spec-note">Đủ dùng cả ngày học</div>
+          <span class="spec-badge sb-green">✅ Phù hợp</span>
+        </div>
+      </div>
+    </div>
+    <div class="alert a-success" style="margin-top:1.25rem;margin-bottom:0">
+      <span class="alert-ico">🎯</span>
+      <div><h4>Kết luận</h4><p>Máy <strong>tốt cho học tập, lập trình cơ bản, văn phòng</strong>. Nếu muốn gaming hoặc đồ họa nặng → cần thêm card rời (GPU riêng) và nâng RAM lên 16 GB.</p></div>
+    </div>
+  </div>
+
+  <!-- Bảng so sánh nhu cầu -->
+  <div class="card rv">
+    <div class="card-accent g"></div>
+    <h3>Ma trận lựa chọn — Nên mua máy như thế nào?</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Nhu cầu</th><th>CPU tối thiểu</th><th>RAM</th><th>Ổ cứng</th><th>Ghi chú</th></tr></thead>
+      <tbody>
+        <tr><td>Lướt web, YouTube</td><td>Core i3 / Ryzen 3</td><td class="ok">4–8 GB</td><td>SSD 256 GB</td><td>Máy cũ cũng được</td></tr>
+        <tr><td>Học tập, văn phòng</td><td class="ok">Core i5 / Ryzen 5</td><td class="ok">8 GB</td><td class="good">SSD 512 GB</td><td>Phổ biến nhất</td></tr>
+        <tr><td>Lập trình, đồ họa nhẹ</td><td class="ok">Core i5 / Ryzen 5</td><td class="good">16 GB</td><td class="good">SSD 512 GB</td><td>Nên dùng SSD</td></tr>
+        <tr><td>Gaming phổ thông</td><td class="ok">Core i5 / Ryzen 5</td><td class="good">16 GB + GPU rời</td><td class="good">SSD 512 GB</td><td>Cần card đồ họa rời</td></tr>
+        <tr><td>Render video, AI</td><td class="warn">Core i7 / Ryzen 7+</td><td class="warn">32 GB+</td><td class="warn">SSD 1 TB</td><td>Đầu tư lớn</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 4 lầm tưởng -->
+  <div class="rv">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:.75rem">4 lỗi kinh điển khi đọc thông số</div>
+    <div class="myth-grid">
+      <div class="myth">
+        <div class="myth-x">✕ Lỗi 1</div>
+        <h4>Chỉ xem số GHz, bỏ qua số nhân</h4>
+        <p>Core i3 3.8 GHz (4 nhân) <span class="truth">chậm hơn</span> Core i5 3.5 GHz (6 nhân) — số nhân nhiều hơn thắng.</p>
+      </div>
+      <div class="myth">
+        <div class="myth-x">✕ Lỗi 2</div>
+        <h4>16 GB RAM nhưng vẫn dùng HDD</h4>
+        <p>Máy vẫn <span class="truth">rùa bò</span>. Thay HDD → SSD mang lại cải thiện <span class="truth">gấp 3–5 lần</span>, hơn cả tăng RAM.</p>
+      </div>
+      <div class="myth">
+        <div class="myth-x">✕ Lỗi 3</div>
+        <h4>Nhìn GB quảng cáo GPU</h4>
+        <p>"2 GB GPU" tích hợp <span class="truth">không bằng</span> "4 GB GPU" card rời thực sự — kiến trúc khác hoàn toàn.</p>
+      </div>
+      <div class="myth">
+        <div class="myth-x">✕ Lỗi 4</div>
+        <h4>RAM 8 GB DDR3 = DDR4?</h4>
+        <p>DDR4 nhanh hơn DDR3 đáng kể dù <span class="truth">cùng dung lượng</span>. Thế hệ công nghệ quyết định tốc độ thực.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ P5: THỰC HÀNH ══════════ -->
+<div class="sep"></div>
+<section id="p5">
+<div class="wrap">
+  <div class="ch-head rv">
+    <div class="ch-num">05</div>
+    <div class="ch-eyebrow">Phần 5 · Thực hành tại máy</div>
+    <h2 class="ch-title">Thực hành<br><span class="at">ngay trên máy</span></h2>
+    <p class="ch-desc">Bốn cách kiểm tra cấu hình máy tính — từ nhanh nhất đến chi tiết nhất. Thực hành ngay trong buổi học.</p>
+  </div>
+
+  <div class="g2 rv">
+    <div class="practice">
+      <div class="practice-tag">Cách 1 — Nhanh nhất</div>
+      <h4>Chuột phải vào This PC</h4>
+      <div class="method">
+        <div class="method-num">THAO TÁC</div>
+        <p>Chuột phải vào <strong>This PC</strong> (Desktop) → chọn <strong>Properties</strong></p>
+      </div>
+      <p>Cửa sổ System hiển thị: <strong>Processor</strong> (tên CPU), <strong>Installed RAM</strong>, <strong>System type</strong> (64-bit hay 32-bit).</p>
+    </div>
+
+    <div class="practice">
+      <div class="practice-tag">Cách 2 — Chi tiết nhất</div>
+      <h4>Task Manager (Ctrl + Shift + Esc)</h4>
+      <div class="method">
+        <div class="method-num">THAO TÁC</div>
+        <p>Nhấn <code>Ctrl + Shift + Esc</code> → Tab <strong>Performance</strong></p>
+      </div>
+      <p>Tab <strong>CPU</strong>: xung nhịp thực tế, số nhân, biểu đồ. Tab <strong>Memory</strong>: dung lượng, loại DDR, tốc độ Bus. Tab <strong>Disk</strong>: kiểm tra SSD hay HDD.</p>
+    </div>
+
+    <div class="practice">
+      <div class="practice-tag">Cách 3 — Toàn bộ hệ thống</div>
+      <h4>Lệnh msinfo32</h4>
+      <div class="method">
+        <div class="method-num">THAO TÁC</div>
+        <p>Nhấn <code>Windows + R</code> → nhập <code>msinfo32</code> → Enter</p>
+      </div>
+      <p>Xem: tên CPU, xung nhịp, RAM, Mainboard, phiên BIOS, hệ điều hành đang dùng.</p>
+    </div>
+
+    <div class="practice">
+      <div class="practice-tag">Cách 4 — Phần mềm chuyên dụng</div>
+      <h4>CPU-Z (miễn phí)</h4>
+      <div class="method">
+        <div class="method-num">TẢI VỀ</div>
+        <p>Tải tại <strong>cpuid.com/softwares/cpu-z.html</strong> (miễn phí, không cần cài)</p>
+      </div>
+      <p>Cung cấp thông tin cực chi tiết: model CPU, xung nhịp từng lõi, loại RAM, tên bo mạch chủ.</p>
+    </div>
+  </div>
+
+  <!-- Bài tập -->
+  <div class="card rv">
+    <div class="card-accent g"></div>
+    <h3>Bài tập 1 — Đọc cấu hình máy đang dùng</h3>
+    <p>Mở máy tính đang dùng, dùng <strong>msinfo32</strong> hoặc <strong>Task Manager</strong>, ghi lại:</p>
+    <div class="task-grid">
+      <div class="step"><div class="sn">A</div><div class="sb">Tên CPU, số nhân, tốc độ GHz tối đa</div></div>
+      <div class="step"><div class="sn">B</div><div class="sb">Dung lượng RAM (GB), thế hệ DDR mấy</div></div>
+      <div class="step"><div class="sn">C</div><div class="sb">Loại ổ cứng đang dùng — SSD hay HDD?</div></div>
+    </div>
+  </div>
+
+  <div class="card rv">
+    <div class="card-accent t"></div>
+    <h3>Bài tập 2 — So sánh và chọn máy</h3>
+    <p style="margin-bottom:.75rem">Em hãy phân tích và chọn máy phù hợp cho việc <strong>học lập trình</strong>:</p>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-title">Máy A</div>
+        <div class="comp-item">CPU <span>Core i3-1215U, 6 nhân, 4.4 GHz</span></div>
+        <div class="comp-item">RAM <span>8 GB DDR4</span></div>
+        <div class="comp-item">Ổ cứng <span class="bad">HDD 1 TB</span></div>
+        <div class="comp-item">Giá <span>8.000.000đ</span></div>
+      </div>
+      <div class="comp-card featured">
+        <div class="comp-title">Máy B</div>
+        <div class="comp-item">CPU <span class="good">Core i5-1235U, 10 nhân, 4.4 GHz</span></div>
+        <div class="comp-item">RAM <span>8 GB DDR4</span></div>
+        <div class="comp-item">Ổ cứng <span class="good">SSD 512 GB</span></div>
+        <div class="comp-item">Giá <span>12.000.000đ</span></div>
+      </div>
+    </div>
+    <div class="alert a-success" style="margin-top:.75rem;margin-bottom:0">
+      <span class="alert-ico">💡</span>
+      <div><h4>Gợi ý đáp án</h4><p>Chọn <strong>Máy B</strong> — CPU mạnh hơn (10 nhân vs 6 nhân) và quan trọng nhất là có <strong>SSD thay vì HDD</strong>, giúp tốc độ mở ứng dụng và khởi động máy nhanh gấp 3–5 lần khi làm việc với code.</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ P6: QUIZ ══════════ -->
+<div class="sep"></div>
+<section id="p6">
+<div class="wrap">
+  <div class="ch-head rv">
+    <div class="ch-num">06</div>
+    <div class="ch-eyebrow">Phần 6 · Kiểm tra cuối buổi</div>
+    <h2 class="ch-title">Ôn tập &amp;<br><span class="ac">Quiz</span></h2>
+    <p class="ch-desc">6 câu hỏi bao phủ toàn bộ nội dung buổi 3. Hoàn thành để xem điểm số của bạn!</p>
+  </div>
+
+  <div class="card rv">
+    <div id="quizBox">
+      <div class="quiz-prog" id="qprog"></div>
+      <div id="qcontent"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+</div>
+
+<footer>Buổi 3 · Máy Tính Là Gì? Kiến Trúc Máy Tính · Trường TC Kinh tế – Kỹ thuật TP. Cần Thơ</footer>
+
+<script>
+/* ── REVEAL ON SCROLL ── */
+const ro = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) x.target.classList.add('vi'); }), { threshold: .08 });
+document.querySelectorAll('.rv').forEach(el => ro.observe(el));
+
+/* ── ACTIVE NAV ── */
+const navAs = document.querySelectorAll('.snav a');
+const sects = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sects.forEach(s => { if(window.scrollY >= s.offsetTop - 130) cur = s.id; });
+  navAs.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+}, { passive: true });
+
+/* ── QUIZ ── */
+const Qs = [
+  {
+    q: 'Máy tính gồm mấy thành phần cơ bản theo mô hình chuẩn?',
+    opts: ['2 thành phần: phần cứng và phần mềm', '3 thành phần: CPU, RAM, ổ cứng', '4 thành phần: Đầu vào, Xử lý, Lưu trữ, Đầu ra', '5 thành phần: Input, CPU, RAM, HDD, Output'],
+    ok: 2,
+    expl: 'Mọi máy tính đều vận hành trên 4 trụ cột: Đầu vào (Input) → Xử lý (CPU) ↔ Lưu trữ (Storage) → Đầu ra (Output). Điều này đúng với mọi thiết bị từ điện thoại đến siêu máy tính.'
+  },
+  {
+    q: 'Điểm đột phá quan trọng nhất của kiến trúc Von Neumann (1945) là gì?',
+    opts: ['CPU có nhiều nhân xử lý song song', 'Lưu cả chương trình lẫn dữ liệu trong cùng bộ nhớ RAM', 'Sử dụng màn hình cảm ứng để nhập liệu', 'Bus dữ liệu 64-bit siêu nhanh'],
+    ok: 1,
+    expl: 'Trước Von Neumann, thay chương trình phải cắm lại dây vật lý. Ông đề xuất lưu cả lệnh và dữ liệu vào RAM — thay chương trình chỉ cần gõ lệnh mới. Đây là nền tảng cho mọi máy tính từ 1945 đến nay.'
+  },
+  {
+    q: 'Bộ phận nào trong CPU đóng vai trò "nhạc trưởng" — đọc lệnh và điều phối toàn hệ thống?',
+    opts: ['ALU (Arithmetic Logic Unit)', 'Thanh ghi (Register)', 'Cache L1', 'CU (Control Unit)'],
+    ok: 3,
+    expl: 'Control Unit (CU) đọc lệnh từ RAM, giải mã, rồi phát tín hiệu điều khiển cho ALU và các bộ phận khác. ALU chỉ thực hiện tính toán, còn CU chỉ huy toàn bộ.'
+  },
+  {
+    q: 'RAM khác HDD/SSD ở điểm cơ bản nhất nào?',
+    opts: ['RAM đắt hơn nên nhanh hơn', 'RAM mất dữ liệu khi tắt điện; HDD/SSD giữ nguyên dữ liệu', 'RAM không thể lưu file Word hay Excel', 'HDD/SSD có thể thay thế hoàn toàn RAM'],
+    ok: 1,
+    expl: 'RAM là bộ nhớ tạm (volatile) — mất điện là mất dữ liệu. Đó là "bàn làm việc" cho chương trình đang chạy. HDD/SSD là bộ nhớ lâu dài (non-volatile) — như "tủ hồ sơ" lưu trữ vĩnh viễn.'
+  },
+  {
+    q: 'Máy có CPU Core i3 3.8 GHz (4 nhân) và Core i5 3.5 GHz (6 nhân). Máy nào xử lý đa nhiệm tốt hơn?',
+    opts: ['Core i3, vì xung nhịp 3.8 GHz cao hơn', 'Bằng nhau vì tốc độ GHz tương đương', 'Core i5, vì 6 nhân xử lý nhiều việc song song hơn', 'Phụ thuộc vào hãng Intel hay AMD'],
+    ok: 2,
+    expl: 'Khi đa nhiệm (mở nhiều app, render, compile code), số nhân quyết định. Core i5 6 nhân có thể xử lý 6 luồng song song, trong khi i3 4 nhân chỉ làm được 4 — dù xung nhịp thấp hơn một chút.'
+  },
+  {
+    q: 'Khi nào cần ưu tiên thay HDD → SSD thay vì tăng thêm RAM?',
+    opts: ['Khi máy bị lag khi mở trình duyệt, khởi động chậm, ứng dụng mở lâu', 'Khi cần render video 4K hoặc chạy phần mềm AI nặng', 'Khi RAM đang dùng quá 90% theo Task Manager', 'Khi card đồ họa không đủ mạnh'],
+    ok: 0,
+    expl: 'Triệu chứng: máy khởi động chậm (>1 phút), mở ứng dụng lâu, trình duyệt giật lag dù RAM còn trống → đây là dấu hiệu HDD là nút cổ chai. Thay SSD giải quyết tốt hơn tăng RAM trong trường hợp này.'
+  }
+];
+
+let qi = 0, score = 0, ans = false;
+const letters = ['A','B','C','D'];
+
+function drawProg() {
+  document.getElementById('qprog').innerHTML =
+    Qs.map((_,i) => `<div class="qd ${i<qi?'done':i===qi?'curr':''}"></div>`).join('');
+}
+
+function renderQ() {
+  ans = false;
+  drawProg();
+  const q = Qs[qi];
+  document.getElementById('qcontent').innerHTML = `
+    <div class="qctr">Câu ${qi+1} / ${Qs.length} &nbsp;·&nbsp; Điểm: ${score}</div>
+    <div class="qtext">${q.q}</div>
+    <div class="qopts">${q.opts.map((o,i)=>`<button class="qo" onclick="doAns(${i})"><span class="ql">${letters[i]}</span>${o}</button>`).join('')}</div>
+    <div id="qfb"></div>
+  `;
+}
+
+function doAns(i) {
+  if(ans) return;
+  ans = true;
+  const q = Qs[qi];
+  const btns = document.querySelectorAll('.qo');
+  btns.forEach((b,idx) => {
+    b.disabled = true;
+    if(idx === q.ok) b.classList.add('ok');
+    else if(idx === i && i !== q.ok) b.classList.add('no');
+  });
+  const ok = i === q.ok;
+  if(ok) score++;
+  const fb = document.getElementById('qfb');
+  fb.innerHTML = `
+    <div class="qfb ${ok?'ok':'no'}">
+      <strong>${ok ? '✓ Chính xác!' : '✗ Chưa đúng!'}</strong>
+      ${q.expl}
+    </div>
+    <button class="qnext" onclick="${qi < Qs.length-1 ? 'qi++;renderQ()' : 'showScore()'}">${qi < Qs.length-1 ? 'Câu tiếp →' : 'Xem kết quả →'}</button>
+  `;
+}
+
+function showScore() {
+  const pct = Math.round(score/Qs.length*100);
+  const [msg, col] = pct === 100 ? ['Xuất sắc! Bạn hiểu bài hoàn toàn 🎯', 'var(--green)']
+    : pct >= 70 ? ['Tốt lắm! Ôn lại phần còn yếu nhé 💪', 'var(--blue)']
+    : ['Cần ôn tập thêm — thử lại nhé! 📚', 'var(--amber)'];
+  document.getElementById('qcontent').innerHTML = `
+    <div class="score-wrap">
+      <div class="score-big" style="color:${col}">${score}/${Qs.length}</div>
+      <p style="font-size:1.15rem;color:var(--text);font-weight:600;margin-bottom:.3rem">${pct}% chính xác</p>
+      <p>${msg}</p>
+      <button onclick="qi=0;score=0;renderQ()">↺ Làm lại</button>
+    </div>
+  `;
+  drawProg();
+}
+
+renderQ();
+</script>
+</body>
+</html>
